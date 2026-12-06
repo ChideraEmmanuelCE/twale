@@ -100,3 +100,75 @@ body{background:radial-gradient(ellipse at 48% -25%,#29243b 0,transparent 43%),#
 
 @media(max-width:760px){.mobile-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;padding:7px 4px}.mobile-bottom-nav button{font-size:7.5px;gap:3px;padding:4px 0}.mobile-bottom-nav button svg{width:17px;height:17px}}
 @media(max-width:360px){.mobile-bottom-nav{left:6px;right:6px;max-width:calc(100vw - 12px);padding-left:2px;padding-right:2px}.mobile-bottom-nav button{font-size:7px}.mobile-bottom-nav button svg{width:16px;height:16px}}
+
+
+/* Twale green + yellow visual system — replacing the purple/black direction */
+:root{
+ color-scheme:light;
+ --ink:#173d2b;--muted:#64796a;--line:#dce7d9;--paper:#ffffff;--panel:#ffffff;--panel-2:#f1f6ed;
+ --accent:#267447;--accent-2:#e7b92e;--soft:#e8f1e5;--gold:#edc84e;
+ color:#173d2b;background:#f4f7ef
+}
+html{background:#f4f7ef}
+body{color:#173d2b;background:radial-gradient(ellipse at 50% -24%,#e6efd9 0,transparent 48%),#f4f7ef}
+.topbar{background:#fbfdf8ed;border-bottom-color:#dce7d9;box-shadow:0 3px 18px #254d3010}
+.brand{color:#17432e}
+.brand-mark{background:linear-gradient(145deg,#2e8150,#1d603b);color:#ffe17a;box-shadow:0 5px 18px #286c3d2b}
+.top-search{background:#f0f5ec;border-color:#dce7d9;color:#69806e}
+.top-search input{color:#173d2b}.top-search input::placeholder{color:#89988b}
+kbd{border-color:#d5e1d2;color:#6f8272}
+.icon-btn{color:#5e7564}.icon-btn:hover{background:#e8f1e5;color:#1d603b}
+.avatar-button{border-color:#d3e1d0;background:#e8f1e5;color:#276d43}
+.notification-btn i{background:#e7b92e;border-color:#fbfdf8}
+.join-btn,.primary-btn{background:linear-gradient(135deg,#f1d45f,#e8b92e);color:#21452d;box-shadow:0 6px 18px #c79b2528}
+.join-btn:hover,.primary-btn:hover{filter:brightness(1.03)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#d5a91e}
+.side-label,.eyebrow{color:#718575}
+.nav-item{color:#5e7463}.nav-item svg{color:#78907c}
+.nav-item.active{background:#e5f0e2;color:#205e39;box-shadow:inset 3px 0 #e6bb35}
+.nav-item.active svg{color:#287346}
+.nav-item small{color:#a67b12}
+.side-divider{background:#dce7d9}
+.community-card{border-color:#dce7d9;background:#fff}
+.community-avatars img{border-color:#fff}
+.community-card button,.give-card button{color:#2b7548}
+.give-card{background:linear-gradient(145deg,#eaf3e5,#f6f8e9);border-color:#d9e7d2}
+.give-icon{background:#dcebd7;color:#286d43}
+.give-card p{color:#65796a}
+.admin-link{color:#6c806f}
+.page-heading h1{color:#183f2c}
+.eyebrow-dot,.live-dot{background:#e2b62d;box-shadow:0 0 10px #e2b62d66}
+.heading-period{color:#32794b}
+.page-heading p{color:#687c6d}
+.demo-banner{background:linear-gradient(110deg,#edf5e8,#f8f6e6);border-color:#dce8d5}
+.demo-pulse{background:#e4b92f;box-shadow:0 0 0 4px #f7edc5}
+.demo-banner strong{color:#285b38}.demo-banner small{color:#6d806f}
+.demo-banner button{border-color:#d8e3d3;background:#fff;color:#356244}
+.welcome-strip{background:linear-gradient(110deg,#e8f2e3,#f8f4df);border-color:#dce8d5}
+.welcome-symbol{background:#d9ead4;color:#2b7548}
+.post-card{background:#fff;border-color:#dfe8dc;box-shadow:0 6px 24px #234b3010}
+.post-card:hover{border-color:#a9c7a8;box-shadow:0 12px 30px #234b3018}
+.post-author strong{color:#244a31}.post-body p{color:#425e49}
+.post-tag{color:#36764a}
+.post-image{background:#edf3e9}
+.post-actions{border-top-color:#e7eee3}
+.post-actions button{color:#69806c}
+.post-actions button:hover{color:#286d43}
+.post-actions button.liked{color:#c78b16}
+.post-actions button.saved{color:#2e7548}
+.composer{background:#fff;border-color:#dce7d9}
+.composer:hover{border-color:#a8c6a4;background:#fbfdf8}
+.feed-categories button{border-color:#dce7d9;background:#fff;color:#637a68}
+.feed-categories button:hover{border-color:#a9c9a5;color:#286d43}
+.feed-categories button.active{background:#e4f0df;border-color:#a9c9a5;color:#205d38;box-shadow:inset 0 0 0 1px #d6e8d0}
+.post-menu{background:#fff;border-color:#dce7d9;box-shadow:0 12px 30px #183f2c20}
+.post-menu button{color:#315a3c}.post-menu button:hover{background:#edf5e9;color:#205d38}
+.post-avatar{box-shadow:0 0 0 1px #d5e3d2}
+.primary-btn,.join-btn{background:linear-gradient(135deg,#f3d96e,#e8bd37);color:#24462e;box-shadow:0 7px 20px #caa52a22}
+.primary-btn:hover,.join-btn:hover{filter:saturate(1.04) brightness(1.02)}
+.post-card,.rail-card,.person-card,.room-card,.opportunity-card,.admin-panel,.stat-card{color:#21462f}
+.rail-card,.person-card,.room-card,.opportunity-card,.admin-panel,.stat-card{background:#fff;border-color:#dce7d9}
+.mobile-bottom-nav{background:#fbfdf8f5;border-color:#d8e5d4;box-shadow:0 12px 35px #21472e20}
+.mobile-bottom-nav button{color:#68806d}
+.mobile-bottom-nav button.active{color:#205d38;background:#e5f0e1}
+@media(max-width:760px){.post-card{background:#fff}}
