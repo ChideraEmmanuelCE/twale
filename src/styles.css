@@ -188,3 +188,73 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .mobile-more-menu button>svg:last-child{color:#8aa08b}
  .more-menu-scrim{position:fixed;inset:0;z-index:37;border:0;background:#173d2b18}
 }
+
+
+/* Final palette audit: green and yellow only. No dark, blue or purple UI surfaces. */
+:root{
+  color-scheme:light;
+  --ink:#173d2b;--muted:#64796a;--line:#dce7d9;--paper:#f4f7ef;
+  --panel:#ffffff;--panel-2:#edf5e9;--accent:#267447;--accent-2:#e7b92e;
+}
+html,body,#root,.app-shell{background:#f4f7ef!important;color:#173d2b}
+.topbar,.sidebar,.right-rail,.main-content{color:#173d2b}
+.topbar{background:#fbfdf8!important;border-color:#dce7d9!important}
+.top-search,.search-box,.search-input{background:#f0f5ec!important;border-color:#dce7d9!important;color:#315a3c!important}
+.top-search input,.top-search input::placeholder{color:#315a3c}
+.top-search kbd{background:#fff;color:#64796a;border-color:#dce7d9}
+.rail-card,.community-card,.post-card,.person-card,.room-card,.opportunity-card,.admin-panel,.stat-card,
+.topic-card,.empty-state,.composer,.comment-thread,.opportunity-detail-copy,.notification-empty,
+.modal,.post-menu,.mobile-more-menu,.mobile-bottom-nav{
+  background:#fff!important;color:#214b31!important;border-color:#dce7d9!important;
+  box-shadow:0 8px 28px #214b3010;
+}
+.post-body p,.post-author strong,.rail-card h3,.person-info strong,.room-info h3,.opportunity-detail h3,
+.admin-row strong,.modal h2,.comment-existing strong,.mobile-more-menu strong{color:#214b31!important}
+.post-author span,.post-time,.post-actions button,.rail-card p,.person-info span,.room-info p,
+.opportunity-detail p,.admin-row span,.modal>p,.comment-existing span,.demo-inline-note,
+.rail-footer,.empty-state p{color:#687d6d!important}
+.nav-item,.admin-link,.side-label,.eyebrow,.feed-filter{color:#617966!important}
+.nav-item.active,.mobile-bottom-nav button.active,.feed-categories button.active{
+  background:#e5f0e1!important;color:#205d38!important;border-color:#b8d0b2!important;
+}
+.nav-item.active svg,.mobile-bottom-nav button.active svg{color:#267447!important}
+.primary-btn,.join-btn,.modal-submit,.comment-form button,.empty-state button,
+.opportunities-banner button,.give-card button{
+  background:linear-gradient(135deg,#f3d96e,#e8bd37)!important;color:#24462e!important;
+  border-color:#e4bd43!important;box-shadow:0 6px 18px #caa52a20;
+}
+.primary-btn:hover,.join-btn:hover,.modal-submit:hover,.comment-form button:hover{background:#e8bd37!important}
+.post-actions button:hover,.post-menu button:hover,.mobile-more-menu button:hover{background:#edf5e9!important;color:#205d38!important}
+.post-actions button.liked{color:#b47c0d!important}
+.post-actions button.saved,.post-tag,.post-menu button{color:#267447!important}
+.post-menu{background:#fff!important;border-color:#dce7d9!important}
+.welcome-strip,.demo-banner,.give-card,.rooms-intro,.people-feature,.opportunities-banner,
+.radar-hero,.admin-note{
+  background:linear-gradient(115deg,#e8f2e3,#f8f4df)!important;color:#214b31!important;border-color:#dce8d5!important;
+}
+.welcome-symbol,.give-icon,.topic-icon,.opportunity-symbol,.empty-state>div{
+  background:#e2efdc!important;color:#267447!important;
+}
+.feed-categories button{background:#fff!important;color:#617966!important;border-color:#dce7d9!important}
+.feed-categories button.active{background:#e5f0e1!important;color:#205d38!important}
+.modal-backdrop{background:#173d2b55!important}
+.modal{background:#fff!important;border-color:#dce7d9!important}
+.modal-close{background:#edf5e9!important;color:#315a3c!important}
+.modal label{color:#315a3c!important}
+.modal input,.modal textarea,.modal select,.comment-form input{
+  background:#f7faf4!important;color:#214b31!important;border-color:#dce7d9!important;
+}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:#7eaa78!important}
+.demo-notice{background:#edf5e9!important;color:#526e58!important}
+.secondary-btn{background:#fff!important;color:#267447!important;border-color:#dce7d9!important}
+.reply-avatar{background:#e5f0e1!important;color:#267447!important}
+.status-pill{background:#e5f0e1!important;color:#267447!important}
+.admin-note{background:#edf5e9!important;color:#315a3c!important}
+.trend-row,.mini-person,.opportunity-mini{color:#315a3c!important}
+.mobile-bottom-nav{background:#fbfdf8f5!important;border-color:#d8e5d4!important}
+.mobile-bottom-nav button{color:#68806d!important}
+.mobile-more-menu button{color:#28633e!important}
+.mobile-more-menu small{color:#748778!important}
+.avatar-button{background:#e8f1e5!important;border-color:#d3e1d0!important;color:#276d43!important}
+.post-avatar{box-shadow:0 0 0 1px #d5e3d2!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#d5a91e!important}
