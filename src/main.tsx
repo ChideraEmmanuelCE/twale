@@ -58,6 +58,7 @@ function App(){
    <button className={view==='people'?'active':''} onClick={()=>nav('people')}><Users size={19}/><span>People</span></button>
    <button className={view==='rooms'?'active':''} onClick={()=>nav('rooms')}><MessageCircle size={19}/><span>Rooms</span></button>
    <button className={view==='opportunities'?'active':''} onClick={()=>nav('opportunities')}><BriefcaseBusiness size={19}/><span>Open doors</span></button>
+   <button className={view==='saved'?'active':''} onClick={()=>nav('saved')}><Bookmark size={19}/><span>Saved</span></button>
   </nav>
   {mobileOpen&&<button className="mobile-scrim" onClick={()=>setMobileOpen(false)}/>}
   {modal&&<Modal type={modal} onClose={()=>setModal(null)} onSignIn={signIn} onPost={addPost} notify={notify}/>}
