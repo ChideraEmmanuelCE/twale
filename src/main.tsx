@@ -34,7 +34,8 @@ function App(){
   const [toast,setToast]=useState('')
   const [mobileNav,setMobileNav]=useState(false)
   const [form,setForm]=useState({recipient:'',phone:'',pickup:'',dropoff:'',category:'Documents',notes:''})
-  const [created,setCreated]=useState(false)\n  const [createdShipmentId,setCreatedShipmentId]=useState('')
+  const [created,setCreated]=useState(false)
+  const [createdShipmentId,setCreatedShipmentId]=useState('')
   const nav=role==='business'?navBusiness:navDriver
   const visible=useMemo(()=>shipments.filter(s=>(filter==='All'||s.status===filter)&&[s.id,s.recipient,s.route,s.category].join(' ').toLowerCase().includes(query.toLowerCase())),[shipments,filter,query])
   const notify=(msg:string)=>{setToast(msg);window.setTimeout(()=>setToast(''),2600)}
