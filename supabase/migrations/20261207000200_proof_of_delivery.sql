@@ -11,11 +11,14 @@ set public = false, file_size_limit = 5242880,
 create table if not exists public.delivery_proofs (
   id uuid primary key default gen_random_uuid(),
   shipment_id uuid not null unique references public.shipments(id) on delete restrict,
-  driver_id uuid references public.profiles(id) on delete restrict,
-  recipient_name text,
-  photo_path text,
+  driver_id uuid not null references public.profiles(id) on delete restrict,
+  recipient_name text not null,
+  photo_path text not null,
   notes text,
-  delivered_at timestamptz default now(),
+  delivered_at timestamptz not null default now(),
+  confirmed_at timestamptz,
+  confirmation_method text,
+  proof_reference text,
   created_at timestamptz not null default now()
 );
 
@@ -24,7 +27,27 @@ alter table public.delivery_proofs
   add column if not exists recipient_name text,
   add column if not exists photo_path text,
   add column if not exists notes text,
-  add column if not exists delivered_at timestamptz default now();
+  add column if not exists delivered_at timestamptz default now(),
+  add column if not exists confirmed_at timestamptz,
+  add column if not exists confirmation_method text,
+  add column if not exists proof_reference text;
+
+-- Existing legacy rows may not have driver/photo data. Enforce the new proof
+-- contract when the table is empty or all rows already satisfy it; otherwise
+-- preserve legacy rows while the RPC validates every new submission.
+do $
+begin
+  if not exists (
+    select 1 from public.delivery_proofs
+    where driver_id is null or recipient_name is null or photo_path is null or delivered_at is null
+  ) then
+    alter table public.delivery_proofs
+      alter column driver_id set not null,
+      alter column recipient_name set not null,
+      alter column photo_path set not null,
+      alter column delivered_at set not null;
+  end if;
+end $;
 
 -- Keep legacy confirmation columns intact for existing clients/records. New
 -- proof submissions always supply all new fields through the RPC below.
