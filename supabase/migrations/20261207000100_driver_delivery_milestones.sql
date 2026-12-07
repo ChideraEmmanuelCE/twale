@@ -50,8 +50,7 @@ begin
 
   if not (
     (v_current_status = 'assigned' and p_next_status = 'picked_up') or
-    (v_current_status = 'picked_up' and p_next_status = 'in_transit') or
-    false
+    (v_current_status = 'picked_up' and p_next_status = 'in_transit')
   ) then
     raise exception 'This delivery milestone is out of sequence or already completed.';
   end if;
