@@ -40,6 +40,14 @@ The redirect callback is supplied during transaction initialization and returns 
 
 A route estimate is not a quote and cannot be charged. An allowlisted operations administrator issues the final quote through the restricted Operations workspace. Only that approved database quote can be used to initialize checkout. Payment initialization is available only after an approved `quote_amount_minor` has been written to the shipment and the shipment status is `quoted` or `awaiting_payment`.
 
+## Driver dispatch
+
+1. Operations can offer a paid, `ready_for_matching` shipment only to a driver whose database verification status is `verified`.
+2. The driver inbox returns only offers addressed to the signed-in verified driver and does not expose recipient contact details.
+3. Offer acceptance calls the database transaction `twale_accept_delivery_offer`, which locks the offer and shipment, checks driver verification and shipment availability, assigns the driver, accepts that offer, withdraws competing offers, and records a shipment event in one transaction.
+4. The acceptance function is `SECURITY INVOKER` and executable only by the server-side `service_role`; it is not callable by `anon` or `authenticated` clients.
+5. Driver verification is not self-service. The visual onboarding checklist does not mark anyone verified. A trusted verification process must update the driver's status before live offers can be accepted.
+
 ## QA checklist
 
 - Use only Paystack test-mode credentials first.
@@ -50,5 +58,7 @@ A route estimate is not a quote and cannot be charged. An allowlisted operations
 - Confirm repeated callbacks/webhooks are idempotent.
 - Confirm receipts are returned only to the payer for a successful payment.
 - Confirm reconciliation uses the Paystack verify endpoint and never trusts a browser-supplied amount or status.
+- Confirm only database-verified drivers receive offers and concurrent accept attempts cannot assign the same shipment twice.
+- Confirm accepting one offer withdraws other outstanding offers for that shipment.
 - Confirm failed, abandoned, pending, or amount-mismatched transactions never move a shipment into matching.
 - Do not switch to live credentials until the business account, quote issuance, receipts, reconciliation, webhook configuration, and operational support process have been tested.
