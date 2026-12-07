@@ -1,18 +1,26 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export function getPaymentConfig() {
+export function getSupabaseServerConfig() {
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY
+  if (!url || !supabaseKey) {
+    throw new Error('Supabase server configuration is incomplete. Add the server-only Supabase secret in Vercel.')
+  }
+  return { url, supabaseKey }
+}
+
+export function getPaymentConfig() {
+  const { url, supabaseKey } = getSupabaseServerConfig()
   const paystackKey = process.env.PAYSTACK_SECRET_KEY
-  if (!url || !supabaseKey || !paystackKey) {
-    throw new Error('Payment server configuration is incomplete. Add the Supabase server secret and Paystack secret key in Vercel.')
+  if (!paystackKey) {
+    throw new Error('Paystack server configuration is incomplete. Add PAYSTACK_SECRET_KEY in Vercel.')
   }
   return { url, supabaseKey, paystackKey }
 }
 
 export function getAdminClient(): SupabaseClient {
-  const { url, supabaseKey } = getPaymentConfig()
+  const { url, supabaseKey } = getSupabaseServerConfig()
   return createClient(url, supabaseKey, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   })
