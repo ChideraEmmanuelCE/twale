@@ -5,7 +5,7 @@ This checklist is for the coordinated release after all eight product workstream
 ## Before the single Vercel upload
 
 - [ ] Confirm the target Vercel project and production domain.
-- [ ] Configure the public client variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- [ ] Configure the public client variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - [ ] Configure server-only secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (or the supported `SUPABASE_SECRET_KEY`), and `PAYSTACK_SECRET_KEY`.
 - [ ] Configure `TWALE_ADMIN_EMAILS` with only confirmed, email-verified Operations accounts.
 - [ ] Set `TWALE_APP_URL` to the approved HTTPS Twale application origin.
