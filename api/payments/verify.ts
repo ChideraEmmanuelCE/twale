@@ -1,6 +1,6 @@
 import {
   applyVerifiedPayment, authenticateRequest, getPaymentConfig, paystackRequest, sendJson,
-} from '../_lib/payments'
+} from '../../server/payments'
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' })
