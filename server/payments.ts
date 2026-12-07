@@ -37,6 +37,9 @@ export async function authenticateRequest(req: any): Promise<{ admin: SupabaseCl
 }
 
 export function sendJson(res: any, status: number, body: Record<string, unknown>) {
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate')
+  res.setHeader('Pragma', 'no-cache')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
   res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body))
 }
 
