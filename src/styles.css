@@ -169,3 +169,24 @@
 .status-pill.awaiting-payment{background:#fff4df;color:#9c7539}
 .status-pill.delivery-failed{background:#fff0ed;color:#a33e2f}
 .status-pill.cancelled,.status-pill.returned{background:#f0f1f0;color:#707d76}
+
+/* Route intelligence preview */
+.route-estimator{border:1px solid #e3ebe5;border-radius:10px;background:#fbfdfb;padding:14px;margin:3px 0 17px}
+.route-estimator-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.route-estimator-top>div{display:grid;gap:4px}
+.route-estimator-top strong{font-size:11px;color:#294b3d}
+.route-estimator-top small{font-size:9px;color:#87968e}
+.route-estimator-top .button{white-space:nowrap;flex:none}
+.route-estimate-loading,.route-estimate-error{display:flex;align-items:center;gap:8px;padding:10px 0 2px;font-size:9px;line-height:1.5;color:#637b6e}
+.route-estimate-loading svg{animation:route-spin 1.1s linear infinite;flex:none}
+.route-estimate-error{color:#a34d3e}
+.route-estimate-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px;padding:12px;background:#f0f6f1;border-radius:8px}
+.route-estimate-result>div{display:grid;gap:5px;min-width:0}
+.route-estimate-result small{font-size:7px;letter-spacing:.08em;color:#789084;font-weight:800}
+.route-estimate-result strong{font-size:13px;color:#174f3d;white-space:nowrap}
+.route-estimate-result p{grid-column:1/-1;display:flex;align-items:flex-start;gap:6px;margin:2px 0 0;font-size:8px;line-height:1.5;color:#657b70;overflow-wrap:anywhere}
+.route-estimate-result p svg{flex:none;color:#347c5d;margin-top:1px}
+.route-estimate-result p span{color:#a3aea7}
+.route-estimate-disclaimer{display:block;margin-top:10px;font-size:8px;line-height:1.55;color:#929f97}
+@keyframes route-spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){.route-estimator-top{align-items:flex-start;flex-direction:column}.route-estimator-top .button{width:100%;justify-content:center}.route-estimate-result{grid-template-columns:repeat(2,minmax(0,1fr))}.route-estimate-result>div:last-of-type{grid-column:1/-1}}
