@@ -1,6 +1,6 @@
 import { authenticateRequest, getAdminClient, sendJson } from '../../server/payments'
 
-const allowed = new Set(['picked_up', 'in_transit', 'delivered'])
+const allowed = new Set(['picked_up', 'in_transit'])
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' })
