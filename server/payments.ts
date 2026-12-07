@@ -44,7 +44,7 @@ export function sendJson(res: any, status: number, body: Record<string, unknown>
 }
 
 export function safeAppOrigin(_req: any): string {
-  const configured = process.env.TWALE_APP_URL || 'https://twale-showcase-ridea1.vercel.app'
+  const configured = process.env.TWALE_APP_URL || 'https://twale-theta.vercel.app'
   try {
     const url = new URL(configured)
     const host = url.hostname.toLowerCase()
