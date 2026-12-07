@@ -131,11 +131,12 @@ function App(){
  const loadReceipt=async(paymentId:string)=>{const client=supabase;if(!client){notify('Sign in to view a payment receipt.');return}setReceiptLoading(paymentId);try{const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error('Your session has expired. Sign in again.');const response=await fetch('/api/payments/receipt?paymentId='+encodeURIComponent(paymentId),{headers:{Authorization:'Bearer '+session.access_token}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'Receipt could not be loaded.');setReceipt(payload.receipt as ReceiptData)}catch(error){notify(error instanceof Error?error.message:'Receipt could not be loaded.')}finally{setReceiptLoading('')}}
  const issueAdminQuote=async(shipmentId:string,amountNaira:number)=>{const client=supabase;if(!client||!isAdmin){notify('You are not authorized to issue shipment quotes.');return}const {data:{session}}=await client.auth.getSession();if(!session?.access_token){notify('Sign in again to continue.');return}const response=await fetch('/api/admin/quote',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({shipmentId,amountNaira})});const payload=await response.json().catch(()=>({}));if(!response.ok){notify(payload.error||'Quote could not be issued.');return}notify('Approved quote saved for '+payload.trackingCode+'.');await loadAdminQueue();if(authUser)await hydrateUser(authUser)}
  useEffect(()=>{
-  if(!supabase){setAuthReady(true);return}
+  const client=supabase
+  if(!client){setAuthReady(true);return}
   let alive=true
   const restoreSession=async()=>{
    try{
-    const {data,error}=await supabase.auth.getSession()
+    const {data,error}=await client.auth.getSession()
     if(error)throw error
     if(alive&&data.session?.user)await hydrateUser(data.session.user)
    }catch{
@@ -145,7 +146,7 @@ function App(){
    }
   }
   void restoreSession()
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+  const {data:{subscription}}=client.auth.onAuthStateChange((event,session)=>{
    if(!alive)return
    if(session?.user){
     if(event==='SIGNED_IN'||event==='USER_UPDATED')void hydrateUser(session.user)
