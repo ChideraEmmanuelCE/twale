@@ -163,3 +163,9 @@
 .auth-message{background:#edf7f1;color:#276a49;border:1px solid #d5eadd}
 .auth-switch{display:block;width:100%;border:0;background:transparent;color:#0d6b5d;font:700 11px Manrope,sans-serif;padding:9px;cursor:pointer}
 @media(max-width:560px){.topbar-actions .connected-chip,.topbar-actions .demo-chip{display:none}.topbar-actions .small-button{padding:8px 9px;font-size:10px}}
+
+/* Persisted shipment states */
+.status-pill.draft{background:#edf2ef;color:#64776d}
+.status-pill.awaiting-payment{background:#fff4df;color:#9c7539}
+.status-pill.delivery-failed{background:#fff0ed;color:#a33e2f}
+.status-pill.cancelled,.status-pill.returned{background:#f0f1f0;color:#707d76}
