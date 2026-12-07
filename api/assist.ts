@@ -194,7 +194,8 @@ export default async function handler(req: any, res: any) {
   if (!message || message.length > 2000) return sendJson(res, 400, { error: 'Enter a message of up to 2,000 characters.' })
 
   const screen = ['Overview','Shipments','Tracking','Payments','Drivers','Driver overview','Delivery offers','My deliveries','Earnings','Verification','Operations','Profile','Settings'].includes(String(req.body?.screen)) ? String(req.body.screen) : 'Overview'
+  const contextScreen = screen === 'Overview' && role === 'driver' ? 'Driver overview' : screen
   const signedIn = req.body?.signedIn === true
-  return sendJson(res, 200, { answer: fallback(message, role, history, screen, signedIn), mode: 'knowledge', questionCoverage: generatedQuestionCount })
+  return sendJson(res, 200, { answer: fallback(message, role, history, contextScreen, signedIn), mode: 'knowledge', questionCoverage: generatedQuestionCount })
 
 }
