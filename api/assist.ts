@@ -1,5 +1,6 @@
 import { sendJson } from '../server/payments'
 import { extendedKnowledge } from '../server/assist-knowledge'
+import { getQuestionVariants, generatedQuestionCount } from '../server/assist-question-bank'
 
 type AssistMessage = { role: 'user' | 'assistant'; content: string }
 const windows = new Map<string, { start: number; count: number }>()
@@ -59,6 +60,11 @@ const knowledge = [
 ]
 
 knowledge.push(...extendedKnowledge)
+for (const item of knowledge) {
+  const anchor = item.keys[0]
+  const variants = getQuestionVariants(anchor)
+  if (variants.length) item.keys.push(...variants)
+}
 
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -167,6 +173,6 @@ export default async function handler(req: any, res: any) {
   const history: AssistMessage[] = Array.isArray(req.body?.history) ? req.body.history.slice(-8).filter((m: any) => ['user', 'assistant'].includes(m?.role) && typeof m?.content === 'string').map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) })) : []
   if (!message || message.length > 2000) return sendJson(res, 400, { error: 'Enter a message of up to 2,000 characters.' })
 
-  return sendJson(res, 200, { answer: fallback(message, role, history), mode: 'knowledge' })
+  return sendJson(res, 200, { answer: fallback(message, role, history), mode: 'knowledge', questionCoverage: generatedQuestionCount })
 
 }
