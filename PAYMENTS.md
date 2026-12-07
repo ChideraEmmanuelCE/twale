@@ -66,3 +66,24 @@ The legacy `payment_records_status_check` constraint conflicted with the payment
 - Confirm accepting one offer withdraws other outstanding offers for that shipment.
 - Confirm failed, abandoned, pending, or amount-mismatched transactions never move a shipment into matching.
 - Do not switch to live credentials until the business account, quote issuance, receipts, reconciliation, webhook configuration, and operational support process have been tested.
+
+
+## Driver verification and proof of delivery
+
+Apply the following Twale feature migrations to the existing Supabase project, in order:
+
+1. `supabase/migrations/20261207000100_driver_delivery_milestones.sql`
+2. `supabase/migrations/20261207000200_proof_of_delivery.sql`
+3. `supabase/migrations/20261207000300_driver_verification_and_payouts.sql`
+
+These migrations extend the existing Twale schema. They expect the existing `profiles`, `driver_profiles`, `shipments`, and `shipment_events` tables and the columns already used by the current Twale API. This repository does not contain the original database bootstrap migration, so confirm the live project's existing schema before applying them.
+
+Driver applicants submit three private documents: identity, vehicle registration/ownership, and a valid driver's licence. The private `driver-verification` bucket accepts PDF, JPEG, PNG and WebP up to 5 MB per file. Only allowlisted, email-verified Operations accounts can open signed review links and approve or reject a submission. Approval updates the driver's server-side verification status; a browser checklist cannot do this.
+
+A delivery can only move from `in_transit` to `delivered` when its assigned, verified driver submits a recipient name and a photo to the private `delivery-proofs` bucket. The shipment update, proof record and shipment event are committed in one database function. The sender and assigned driver can retrieve a five-minute signed photo URL from the authenticated shipment detail screen. Public tracking never returns the photo or recipient identity.
+
+## Driver payout ledger
+
+Operations creates a payout record only for a completed shipment with an assigned driver and enters the agreed NGN amount. The driver sees pending and paid totals and the transfer reference in Earnings. Operations records the bank/payment-provider transfer reference only after the transfer has actually cleared.
+
+**The payout ledger does not initiate a bank transfer.** No driver bank account details or transfer-recipient credentials are stored by this feature. A separate, approved disbursement integration is required before automated payouts can be enabled.
