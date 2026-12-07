@@ -131,8 +131,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .delivery-proof-form{grid-column:1/-1;display:grid;gap:13px;padding:18px;margin:10px 0 4px;background:#f7faf7;border:1px solid #dce9df;border-radius:13px}
 .delivery-proof-form h3{margin:0;font-size:15px;color:#123d32}
 .delivery-proof-form>p{margin:-7px 0 2px;color:#687c70;font-size:11px;line-height:1.6}
-.delivery-proof-form .field{display:grid;gap:6px}
-.delivery-proof-form .field label{font-size:10px;font-weight:700;color:#365a4a}
+.delivery-proof-form .field-label{display:grid;gap:6px}
+.delivery-proof-form .field-label{font-size:10px;font-weight:700;color:#365a4a}
 .delivery-proof-form input:not([type=file]),.delivery-proof-form textarea,.delivery-proof-form input[type=file]{width:100%;min-height:40px;padding:10px 11px;border:1px solid #dce7dd;border-radius:9px;background:#fff;font:inherit;font-size:11px;color:#173d31}
 .delivery-proof-form textarea{resize:vertical}
 .delivery-proof-form input[type=file]{padding:9px}
