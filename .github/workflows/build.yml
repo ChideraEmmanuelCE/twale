@@ -24,4 +24,4 @@ jobs:
       - name: Type-check and build
         run: npm run build
       - name: Bundle-check Vercel payment functions
-        run: npx esbuild api/payments/initialize.ts api/payments/verify.ts api/payments/webhook.ts api/payments/receipt.ts api/admin/shipments.ts api/admin/quote.ts api/admin/payments.ts api/admin/reconcile.ts api/admin/drivers.ts api/admin/offer-driver.ts api/driver/offers.ts api/driver/accept-offer.ts api/assist.ts --bundle --platform=node --format=esm --external:@supabase/supabase-js --outdir=/tmp/twale-api-check
+        run: npx esbuild api/payments/initialize.ts api/payments/verify.ts api/payments/webhook.ts api/payments/receipt.ts api/admin/shipments.ts api/admin/quote.ts api/admin/payments.ts api/admin/drivers.ts api/admin/offer-driver.ts api/driver/offers.ts api/driver/accept-offer.ts api/assist.ts --bundle --platform=node --format=esm --external:@supabase/supabase-js --outdir=/tmp/twale-api-check
