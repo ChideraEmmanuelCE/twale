@@ -42,7 +42,7 @@ function App(){
   const title=active==='Overview'?(role==='business'?'Business overview':'Driver overview'):active
   return <div className="app-shell">
     <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
-      <div className="brand-row"><a className="brand" href="#"><img src="https://twale.ng/logo-white.png" alt="Twale"/></a><button className="icon-btn close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
+      <div className="brand-row"><a className="brand" href="#"><span className="wordmark">twale</span><span className="wordmark-dot">.</span></a><button className="icon-btn close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
       <div className="workspace-label">WORKSPACE</div>
       <button className="workspace-switch" onClick={()=>setRole(role==='business'?'driver':'business')}><span className="workspace-icon">{role==='business'?<Building2 size={17}/>:<Truck size={17}/>}</span><span><strong>{role==='business'?'The Style House':'Driver workspace'}</strong><small>{role==='business'?'Business account':'Driver account'}</small></span><ChevronDown size={15}/></button>
       <div className="nav-caption">MENU</div>
