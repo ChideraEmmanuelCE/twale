@@ -1,5 +1,5 @@
 import { authenticateTwaleAdmin } from '../../server/admin'
-import { getAdminClient, sendJson } from '../../server/payments'
+import { sendJson } from '../../server/payments'
 export default async function handler(req:any,res:any) {
  try {
   const {admin,user}=await authenticateTwaleAdmin(req)
@@ -26,12 +26,10 @@ export default async function handler(req:any,res:any) {
    if(decision==='reject'&&reason.length<5)return sendJson(res,400,{error:'Provide a clear reason for requesting updated documents.'})
    const {data:submission,error:se}=await admin.from('driver_verification_submissions').select('id,driver_id,status').eq('id',id).maybeSingle()
    if(se)throw se;if(!submission||submission.status!=='pending')return sendJson(res,409,{error:'This verification submission is no longer awaiting review.'})
-   const now=new Date().toISOString(),approved=decision==='approve'
-   const {error:ue}=await admin.from('driver_profiles').update({verification_status:approved?'verified':'rejected'}).eq('user_id',submission.driver_id)
-   if(ue)throw ue
-   const {error:re}=await admin.from('driver_verification_submissions').update({status:approved?'approved':'rejected',rejection_reason:approved?null:reason,reviewed_at:now,reviewed_by:user.id,updated_at:now}).eq('id',id).eq('status','pending')
-   if(re)throw re
-   return sendJson(res,200,{ok:true,status:approved?'verified':'rejected'})
+   const {data,error}=await admin.rpc('twale_review_driver_verification',{p_submission_id:id,p_admin_id:user.id,p_decision:decision,p_reason:reason})
+   if(error){const message=String(error.message||'');if(message.includes('no longer awaiting review'))return sendJson(res,409,{error:message});throw error}
+   const result=Array.isArray(data)?data[0]:data
+   return sendJson(res,200,{ok:true,status:result?.status|| (decision==='approve'?'verified':'rejected')})
   }
   return sendJson(res,405,{error:'Method not allowed.'})
  }catch(error:any){const status=Number(error?.status)||500;return sendJson(res,status,{error:status>=500?'Unable to process driver verification.':error.message})}
