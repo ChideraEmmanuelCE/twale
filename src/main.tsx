@@ -150,8 +150,8 @@ function App(){
  if(!client){setAuthError('Account access is temporarily unavailable. Please try again shortly.');return}
  setAuthBusy(true);setAuthError('');setAuthMessage('');
  try{const email=accountForm.email.trim().toLowerCase();
- const {data,error}=await client.auth.signUp({email,password:accountForm.password,options:{data:{full_name:accountForm.name.trim(),account_type:accountForm.role,phone:accountForm.phone||null,city:accountForm.city||'Lagos'},emailRedirectTo:window.location.origin}});
- if(error)throw error;if(!data.user)throw new Error('Your account could not be created. Please try again.');
+ const {data,error}=await client.auth.signUp({email,password:accountForm.password,options:{data:{full_name:accountForm.name.trim(),account_type:accountForm.role,phone:accountForm.phone.trim()||null,city:accountForm.city||'Lagos',business_name:accountForm.business.trim()||null,business_type:accountForm.businessType||null,pickup_address:accountForm.pickupAddress.trim()||null,service_areas:accountForm.serviceAreas.trim()||null,vehicle_type:accountForm.vehicleType||'Motorcycle',vehicle_registration:accountForm.vehicleRegistration.trim()||'PENDING'},emailRedirectTo:window.location.origin}});
+ if(error)throw error;if(!data.user)throw new Error('Your account could not be created. Please try again.');if(Array.isArray(data.user.identities)&&data.user.identities.length===0){setAuthError('An account may already exist with this email. Try signing in instead.');return}
  if(data.session){await hydrateUser(data.user);setActive('Profile');setAuthMessage('Your account is ready. Complete your profile to set up Twale for your work.');notify('Welcome to Twale. Your account has been created.')}
  else{setAuthMessage('Your account has been created. Check your email for the confirmation link, then sign in to complete your profile.');setAuthMode('signin')}
  }catch(error){setAuthError(error instanceof Error?error.message:'Could not create your account. Please try again.')}finally{setAuthBusy(false)}}
