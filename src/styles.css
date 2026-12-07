@@ -193,3 +193,5 @@
 
 .route-map-link{grid-column:1/-1;display:inline-flex;align-items:center;gap:5px;width:max-content;color:#0e7667;font-size:9px;font-weight:800;text-decoration:none;margin-top:1px}
 .route-map-link:hover{text-decoration:underline}
+
+.amount-cell{font-size:10px;font-weight:800;color:#315b48;white-space:nowrap}
