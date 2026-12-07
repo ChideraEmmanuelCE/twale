@@ -83,6 +83,11 @@ const spellingHints = new Set([
 function editDistanceAtMostOne(a: string, b: string) {
   if (a === b) return 0
   if (Math.abs(a.length - b.length) > 1) return 2
+  if (a.length === b.length) {
+    for (let index = 0; index < a.length - 1; index++) {
+      if (a[index] !== b[index] && a[index] === b[index + 1] && a[index + 1] === b[index] && a.slice(index + 2) === b.slice(index + 2)) return 1
+    }
+  }
   let i = 0, j = 0, edits = 0
   while (i < a.length && j < b.length) {
     if (a[i] === b[j]) { i++; j++; continue }
@@ -98,7 +103,7 @@ function editDistanceAtMostOne(a: string, b: string) {
 
 function correctCommonTypos(value: string) {
   return normalize(value).split(' ').map(word => {
-    if (['twally','twali','twaleh'].includes(word)) return 'twale'
+    if (['twally','twali','twaleh','twaly','twael'].includes(word)) return 'twale'
     if (word.length < 5 || spellingHints.has(word)) return word
     const candidates = [...spellingHints].filter(candidate => candidate.length >= 4 && editDistanceAtMostOne(word, candidate) === 1)
     return candidates.length === 1 ? candidates[0] : word
