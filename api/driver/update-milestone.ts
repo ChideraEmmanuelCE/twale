@@ -27,6 +27,7 @@ export default async function handler(req: any, res: any) {
 
     const { data, error } = await admin.rpc('twale_update_driver_milestone', {
       p_shipment_id: shipmentId,
+      p_driver_id: user.id,
       p_next_status: nextStatus,
       p_description: description,
     })
