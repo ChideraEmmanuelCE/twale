@@ -195,3 +195,10 @@
 .route-map-link:hover{text-decoration:underline}
 
 .amount-cell{font-size:10px;font-weight:800;color:#315b48;white-space:nowrap}
+
+.payment-action-card{display:grid;gap:10px;padding:15px;border:1px solid #d9e9df;border-radius:11px;background:#f4faf5;margin:18px 0}
+.payment-action-card>div{display:grid;gap:4px}
+.payment-action-card strong{font-size:12px;color:#174f3d}
+.payment-action-card small{font-size:9px;line-height:1.55;color:#708278}
+.payment-action-card .button{display:flex;align-items:center;justify-content:center}
+.failed-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border-radius:20px;background:#fff0ee;color:#a3483c;font-size:8px;font-weight:800;text-transform:capitalize;white-space:nowrap}
