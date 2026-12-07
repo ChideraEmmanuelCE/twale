@@ -58,13 +58,13 @@ const knowledge = [
 ]
 
 function normalize(value: string) {
-  return value.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9\\s]/g, ' ').replace(/\\s+/g, ' ').trim()
+  return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
 function fallback(message: string, role: string, history: AssistMessage[] = []) {
   const q = normalize(message)
   const previousUser = [...history].reverse().find(item => item.role === 'user')?.content || ''
-  const followUp = /^(and|then|what next|how so|why|it still|that did not|same issue|what if|can i|should i)\\b/.test(q)
+  const followUp = /^(and|then|what next|how so|why|it still|that did not|same issue|what if|can i|should i)\b/.test(q)
   const searchText = normalize(followUp && previousUser ? previousUser + ' ' + message : message)
   const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(message.trim().toLowerCase())
   if (greeting) return `Hello. I'm Twale Assist, running in offline knowledge mode. I can guide you through Twale and general parcel-logistics operations. You're in the ${role} workspace. What would you like to solve?`
@@ -95,10 +95,10 @@ function fallback(message: string, role: string, history: AssistMessage[] = []) 
       : role === 'operations'
         ? '\\n\\nOperations reminder: record the reason, owner and next update for each exception. Keep payment and shipment status changes evidence-based.'
         : '\\n\\nBusiness reminder: keep the tracking reference and recipient details accurate, and use the approved in-app payment flow.'
-    return answers.join('\\n\\n') + roleTip + '\\n\\nIf this concerns a particular shipment, share its tracking code and the last status you can see. Do not share passwords, OTPs, card details or private identity numbers.'
+    return answers.join('\n\n') + roleTip + '\\n\\nIf this concerns a particular shipment, share its tracking code and the last status you can see. Do not share passwords, OTPs, card details or private identity numbers.'
   }
 
-  if (/\\b(hi|hello|help|problem|issue|error|not working|cant|cannot|unable|failed)\\b/.test(q)) {
+  if (/\b(hi|hello|help|problem|issue|error|not working|cant|cannot|unable|failed)\b/.test(q)) {
     return 'I can help troubleshoot this. Tell me which Twale screen or delivery step you were using, what you expected to happen, and the exact status or error shown. I will narrow it down into practical checks. Do not include passwords, OTPs or full payment-card details.'
   }
   return 'I can help with Twale workflows and general logistics operations, including pricing, dispatch, route planning, customer service, failed deliveries, driver management, payment reconciliation, safety and business performance. I do not invent live shipment facts or perform dispatch/payment actions. Which area is this about: booking, payment, tracking, pickup, delivery, driver operations or business management?'
