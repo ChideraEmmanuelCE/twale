@@ -10,7 +10,9 @@ Configure these in the Vercel project **twale-showcase** for Production, Preview
 - `SUPABASE_SERVICE_ROLE_KEY`: the server-only service-role key from the Twale Supabase project. If the project uses the newer secret-key format, `SUPABASE_SECRET_KEY` is also accepted by the server helper.
 - `TWALE_APP_URL`: the trusted callback origin. The current Vercel alias is configured. Change it to `https://twale.ng` only after the custom domain is attached and serving the application.
 
-The Supabase service-role/secret key and Paystack secret key must never use a `VITE_` prefix and must never be committed to GitHub or sent to the browser.\n\n- `TWALE_ADMIN_EMAILS`: comma-separated list of verified account email addresses allowed to access the operations queue and issue quotes. Configure only trusted operations administrators. This is checked server-side; hiding the UI is not the authorization control.
+The Supabase service-role/secret key and Paystack secret key must never use a `VITE_` prefix and must never be committed to GitHub or sent to the browser.
+
+- `TWALE_ADMIN_EMAILS`: comma-separated list of verified account email addresses allowed to access the operations queue and issue quotes. Configure only trusted operations administrators. This is checked server-side; hiding the UI is not the authorization control.
 
 ## Paystack dashboard
 
