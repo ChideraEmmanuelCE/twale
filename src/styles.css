@@ -133,3 +133,12 @@
 .verification-side-note .soft-tag{display:inline-flex;margin-top:15px}
 @media(max-width:900px){.verification-workspace{grid-template-columns:1fr}}
 @media(max-width:600px){.verification-progress{padding:17px}.verification-step{align-items:flex-start;flex-wrap:wrap}.verification-step-copy{min-width:calc(100% - 50px)}.verification-step>.button{margin-left:44px}.verification-progress-head{flex-direction:column}.verification-submit-row{align-items:flex-start;flex-direction:column}.verification-submit-row button{width:100%}}
+
+
+/* Keep the full sidebar usable on short screens and long navigation lists. */
+.sidebar{height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5c887d transparent;}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:#5c887d;border-radius:10px}
+.sidebar>*{flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding-top:18px}
