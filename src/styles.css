@@ -142,3 +142,15 @@
 .sidebar::-webkit-scrollbar-thumb{background:#5c887d;border-radius:10px}
 .sidebar>*{flex-shrink:0}
 .sidebar-bottom{margin-top:auto;padding-top:18px}
+
+/* Sidebar navigation has its own constrained scroll region. The account/support
+   footer stays visible while long navigation lists scroll independently. */
+.sidebar{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.sidebar>.brand-row{flex:0 0 auto}
+.sidebar-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#6c9489 transparent;padding:0 2px 12px 0}
+.sidebar-scroll::-webkit-scrollbar{width:5px}
+.sidebar-scroll::-webkit-scrollbar-track{background:transparent}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#6c9489;border-radius:8px}
+.sidebar-scroll .workspace-label,.sidebar-scroll .workspace-switch,.sidebar-scroll .nav-caption,.sidebar-scroll .side-nav{flex-shrink:0}
+.sidebar-bottom{flex:0 0 auto;margin-top:0;padding-top:12px;background:#073f3a}
+@media(max-width:760px){.sidebar{height:100vh;height:100dvh;overflow:hidden}.sidebar-scroll{min-height:0}.sidebar-bottom{padding-bottom:max(0px,env(safe-area-inset-bottom))}}
