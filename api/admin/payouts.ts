@@ -4,8 +4,13 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 export default async function handler(req:any,res:any){
  try{const {admin,user}=await authenticateTwaleAdmin(req)
  if(req.method==='GET'){
-  const {data,error}=await admin.from('driver_payouts').select('id,driver_id,shipment_id,amount_minor,currency,status,transfer_reference,paid_at,created_at,profiles:driver_id(full_name),shipments(tracking_code,origin_city,destination_city,status)').order('created_at',{ascending:false}).limit(200)
-  if(error)throw error;return sendJson(res,200,{payouts:data||[]})
+  const {data,error}=await admin.from('driver_payouts').select('id,driver_id,shipment_id,amount_minor,currency,status,transfer_reference,paid_at,created_at,shipments(tracking_code,origin_city,destination_city,status)').order('created_at',{ascending:false}).limit(200)
+  if(error)throw error
+  const ids=[...new Set((data||[]).map((row:any)=>row.driver_id))]
+  const {data:profiles,error:profileError}=ids.length?await admin.from('profiles').select('id,full_name').in('id',ids):{data:[],error:null}
+  if(profileError)throw profileError
+  const names=new Map((profiles||[]).map((p:any)=>[p.id,p.full_name]))
+  return sendJson(res,200,{payouts:(data||[]).map((row:any)=>({...row,driver_name:names.get(row.driver_id)||'Driver'}))})
  }
  if(req.method==='POST'){
   const action=String(req.body?.action||'create')
