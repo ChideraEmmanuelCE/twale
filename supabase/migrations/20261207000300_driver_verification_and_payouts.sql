@@ -46,3 +46,5 @@ create index if not exists driver_payouts_driver_created_idx on public.driver_pa
 alter table public.driver_payouts enable row level security;
 revoke all on public.driver_payouts from anon, authenticated;
 grant select, insert, update, delete on public.driver_payouts to service_role;
+
+create unique index if not exists driver_verification_one_pending_per_driver_idx on public.driver_verification_submissions(driver_id) where status = 'pending';
