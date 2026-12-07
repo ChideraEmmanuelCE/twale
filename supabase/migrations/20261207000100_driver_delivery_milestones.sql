@@ -20,7 +20,7 @@ begin
     raise exception 'A driver identity is required.';
   end if;
 
-  if p_next_status not in ('picked_up', 'in_transit', 'delivered') then
+  if p_next_status not in ('picked_up', 'in_transit') then
     raise exception 'This delivery milestone is not supported.';
   end if;
 
@@ -51,7 +51,7 @@ begin
   if not (
     (v_current_status = 'assigned' and p_next_status = 'picked_up') or
     (v_current_status = 'picked_up' and p_next_status = 'in_transit') or
-    (v_current_status = 'in_transit' and p_next_status = 'delivered')
+    false
   ) then
     raise exception 'This delivery milestone is out of sequence or already completed.';
   end if;
