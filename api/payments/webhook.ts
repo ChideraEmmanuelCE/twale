@@ -1,7 +1,7 @@
 import {
   applyVerifiedPayment, getAdminClient, getPaymentConfig, paystackRequest,
   readRawBody, sendJson, verifyPaystackSignature,
-} from '../_lib/payments'
+} from '../../server/payments'
 
 export const config = { api: { bodyParser: false } }
 
