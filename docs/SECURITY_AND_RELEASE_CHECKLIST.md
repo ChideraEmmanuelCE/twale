@@ -9,11 +9,17 @@ This checklist is for the coordinated release after all eight product workstream
 - [ ] Configure server-only secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (or the supported `SUPABASE_SECRET_KEY`), and `PAYSTACK_SECRET_KEY`.
 - [ ] Configure `TWALE_ADMIN_EMAILS` with only confirmed, email-verified Operations accounts.
 - [ ] Set `TWALE_APP_URL` to the approved HTTPS Twale application origin.
+- [ ] Add `PAYSTACK_SECRET_KEY` as a server-only production secret; it is currently absent from the Vercel project environment.
+- [ ] Add `TWALE_ADMIN_EMAILS` with confirmed, email-verified Operations addresses; it is currently absent from the Vercel project environment.
+- [ ] Set `TWALE_APP_URL` explicitly; it is currently absent. The code fallback now points to the existing project domain `https://twale-theta.vercel.app`.
+- [ ] In Supabase Auth security settings, enable leaked-password protection; the connected Twale project currently reports this protection as disabled.
 - [ ] Confirm Supabase Auth Site URL, allowed redirect URLs and email-confirmation templates for the production domain.
 - [ ] Confirm the Paystack webhook points to `/api/payments/webhook` and the secret key matches the configured environment.
 - [ ] Never place the Supabase service-role key or Paystack secret in a `VITE_*` variable or client-side code.
 
 ## Supabase database and storage
+
+The live Twale project has its original core schema applied. The newer delivery, verification, payout and notification migrations are not yet in its migration history. The existing `delivery_proofs` table is an older six-column version with zero rows; migration `20261207000200` has been made backward-compatible to extend that table while preserving its legacy columns. Review this migration before applying it.
 
 Apply migrations in filename order only after checking the live project schema and taking a database backup:
 
