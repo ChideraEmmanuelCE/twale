@@ -1,4 +1,5 @@
 import { sendJson } from '../server/payments'
+import { extendedKnowledge } from '../server/assist-knowledge'
 
 type AssistMessage = { role: 'user' | 'assistant'; content: string }
 const windows = new Map<string, { start: number; count: number }>()
@@ -57,15 +58,58 @@ const knowledge = [
   { keys: ['insurance','compensation','liability','claim'], answer: 'Do not promise insurance coverage, compensation or liability outcomes without the applicable published policy and an investigation. Preserve the shipment reference, booking description, packaging evidence, custody timeline, photos and communications. Escalate the claim to Operations for review under the applicable terms.' },
 ]
 
+knowledge.push(...extendedKnowledge)
+
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
+
+const spellingHints = new Set([
+  'twale','shipment','shipments','parcel','parcels','delivery','deliveries','driver','drivers',
+  'recipient','sender','business','booking','bookings','tracking','track','payment','payments','paystack',
+  'quote','quoted','pricing','price','pickup','dropoff','dispatch','route','routes','matching','matched',
+  'verification','verified','account','register','registration','password','support','operations','refund',
+  'cancel','cancelled','cancellation','damaged','damage','missing','lost','receipt','invoice','interstate',
+  'lagos','abuja','ibadan','yoruba','meaning','platform','logistics','courier','merchant','customer',
+  'package','packages','weight','address','destination','journey','journeys','capacity','vehicle',
+  'earnings','payout','settlement','proof','collection','confirmation','fragile','prohibited','restricted',
+  'insurance','compensation','estimate','estimated','draft','pending','assigned','delivered','failed',
+  'available','availability','application','assistant','assist','service','services','businesses',
+  'individual','individuals','intercity','international','privacy','secure','security','network','offline',
+  'internet','online','website','mobile','account','accounts','driver','drivers','recipient'
+])
+
+function editDistanceAtMostOne(a: string, b: string) {
+  if (a === b) return 0
+  if (Math.abs(a.length - b.length) > 1) return 2
+  let i = 0, j = 0, edits = 0
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue }
+    edits++
+    if (edits > 1) return edits
+    if (a.length > b.length) i++
+    else if (b.length > a.length) j++
+    else { i++; j++ }
+  }
+  if (i < a.length || j < b.length) edits++
+  return edits
+}
+
+function correctCommonTypos(value: string) {
+  return normalize(value).split(' ').map(word => {
+    if (['twally','twali','twaleh'].includes(word)) return 'twale'
+    if (word.length < 5 || spellingHints.has(word)) return word
+    const candidates = [...spellingHints].filter(candidate => candidate.length >= 4 && editDistanceAtMostOne(word, candidate) === 1)
+    return candidates.length === 1 ? candidates[0] : word
+  }).join(' ')
+}
 function fallback(message: string, role: string, history: AssistMessage[] = []) {
   const q = normalize(message)
   const previousUser = [...history].reverse().find(item => item.role === 'user')?.content || ''
   const followUp = /^(and|then|what next|how so|why|it still|that did not|same issue|what if|can i|should i)\b/.test(q)
-  const searchText = normalize(followUp && previousUser ? previousUser + ' ' + message : message)
+  const rawSearchText = followUp && previousUser ? previousUser + ' ' + message : message
+  const searchText = correctCommonTypos(rawSearchText)
   const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(message.trim().toLowerCase())
   if (greeting) return `Hello. I'm Twale Assist, running in offline knowledge mode. I can guide you through Twale and general parcel-logistics operations. You're in the ${role} workspace. What would you like to solve?`
 
