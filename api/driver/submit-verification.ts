@@ -22,6 +22,8 @@ export default async function handler(req:any,res:any) {
    if(!(data||[]).some((item:any)=>item.name===name&&item.id))return sendJson(res,400,{error:'One or more documents have not finished uploading.'})
   }
   const now=new Date().toISOString()
+  const {error:statusError}=await admin.from('driver_profiles').update({verification_status:'pending'}).eq('user_id',user.id)
+  if(statusError)throw statusError
   const {error}=await admin.from('driver_verification_submissions').insert({
    driver_id:user.id,identity_document_path:expected.identity,vehicle_document_path:expected.vehicle,driver_license_path:expected.license,
    status:'pending',rejection_reason:null,submitted_at:now,updated_at:now
