@@ -1,0 +1,36 @@
+{
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    },
+    {
+      "src": "api/[...route].ts",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/assist.ts",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/assist(?:/.*)?",
+      "dest": "/api/assist.ts"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/[...route].ts"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ]
+}
