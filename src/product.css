@@ -318,3 +318,26 @@ button:disabled{cursor:not-allowed}
  .topbar-actions{gap:3px}
  .topbar-avatar{width:29px;height:29px}
 }
+
+
+/* Demo wallet funding controls */
+.wallet-demo-buttons{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;padding-top:5px}
+.wallet-demo-buttons .button{min-width:132px;justify-content:center}
+.wallet-demo-buttons .button-outline{border-color:#ffffff55;background:#ffffff10;color:#fff}
+.wallet-demo-buttons .button-outline:hover{background:#ffffff1d;border-color:#ffffff88}
+.wallet-amount-form{display:grid;gap:10px}
+.wallet-amount-form>label{font-size:10px;font-weight:800;color:var(--twale-deep)}
+.wallet-amount-input{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--twale-deep)}
+.wallet-amount-input>span{font-size:16px;font-weight:800;color:var(--twale-green-dark)}
+.wallet-amount-input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--twale-ink);font:600 15px Manrope,sans-serif}
+.wallet-form-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.wallet-credit{color:#16815f}
+.wallet-debit{color:#b45b42}
+.wallet-method-option{cursor:default}
+.wallet-method-option:hover{border-color:var(--line);transform:none}
+@media(max-width:760px){
+ .wallet-demo-buttons{display:grid;grid-template-columns:1fr 1fr}
+ .wallet-demo-buttons .button{width:100%;min-width:0;justify-content:center}
+ .wallet-form-actions{display:grid;grid-template-columns:1fr}
+ .wallet-form-actions .button{width:100%;justify-content:center}
+}
