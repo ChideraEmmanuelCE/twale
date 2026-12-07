@@ -40,6 +40,10 @@ The redirect callback is supplied during transaction initialization and returns 
 
 A route estimate is not a quote and cannot be charged. An allowlisted operations administrator issues the final quote through the restricted Operations workspace. Only that approved database quote can be used to initialize checkout. Payment initialization is available only after an approved `quote_amount_minor` has been written to the shipment and the shipment status is `quoted` or `awaiting_payment`.
 
+## Database status alignment
+
+The legacy `payment_records_status_check` constraint conflicted with the payment lifecycle by allowing `successful` while the application uses `success`, and by rejecting `abandoned`. It has been removed. The remaining `payment_records_status_valid` constraint permits only `pending`, `success`, `failed`, `abandoned`, and `reversed`.
+
 ## Driver dispatch
 
 1. Operations can offer a paid, `ready_for_matching` shipment only to a driver whose database verification status is `verified`.
