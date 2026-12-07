@@ -269,3 +269,15 @@
  .receipt-actions{display:none!important}
  .receipt-print{display:block!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
 }
+
+/* Operations payment reconciliation */
+.operations-payment-list{display:grid;gap:10px}
+.operations-payment{border:1px solid #e7ece8;border-radius:10px;padding:14px;display:grid;gap:10px}
+.operations-payment-main{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.operations-payment-main>div{display:grid;gap:5px;min-width:0}
+.operations-payment-main>div>strong{font-size:15px;color:#294b3d}
+.operations-payment-main>div>small{font-size:9px;color:#8a9990;overflow-wrap:anywhere}
+.operations-payment-meta{display:flex;flex-wrap:wrap;gap:7px 16px;font-size:9px;color:#809087;line-height:1.5}
+.operations-payment-meta .operations-failure{flex-basis:100%;color:#a66c43}
+.operations-payment>.button{justify-self:start}
+@media(max-width:560px){.operations-payment{padding:12px}.operations-payment-main{align-items:center}}
