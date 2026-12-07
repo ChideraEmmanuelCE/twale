@@ -52,7 +52,7 @@ export function safeAppOrigin(_req: any): string {
   } catch {
     // Fall through to the known Vercel project alias.
   }
-  return 'https://twale-showcase-ridea1.vercel.app'
+  return 'https://twale-theta.vercel.app'
 }
 
 export async function paystackRequest(path: string, secret: string, init?: RequestInit) {
