@@ -48,7 +48,7 @@ export default async function handler(req: any, res: any) {
       .eq('shipment_id', shipment.id).eq('payer_id', user.id).eq('status', 'pending')
       .order('created_at', { ascending: false }).limit(1).maybeSingle()
     if (pendingError) throw pendingError
-    if (pending?.checkout_url && pending.expires_at && new Date(pending.expires_at).getTime() > now) {
+    if (pending?.checkout_url && Number(pending.amount_minor) === amount && pending.expires_at && new Date(pending.expires_at).getTime() > now) {
       return sendJson(res, 200, {
         authorization_url: pending.checkout_url,
         reference: pending.provider_reference,
