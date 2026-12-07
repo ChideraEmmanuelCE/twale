@@ -1,4 +1,3 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node'
 import adminDrivers from './admin/drivers'
 import adminOfferDriver from './admin/offer-driver'
 import adminPayments from './admin/payments'
@@ -22,7 +21,7 @@ import paymentWebhook from './payments/webhook'
 import shipmentProof from './shipments/proof'
 import tracking from './tracking'
 
-type Handler = (req: VercelRequest, res: VercelResponse) => unknown
+type Handler = (req: any, res: any) => unknown
 
 const handlers: Record<string, Handler> = {
   'admin/drivers': adminDrivers,
@@ -49,7 +48,7 @@ const handlers: Record<string, Handler> = {
   tracking,
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   const routeValue = req.query.route
   const route = (Array.isArray(routeValue) ? routeValue : [routeValue])
     .filter((part): part is string => typeof part === 'string')
