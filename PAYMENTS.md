@@ -35,6 +35,8 @@ The redirect callback is supplied during transaction initialization and returns 
 5. The callback and signed `charge.success` webhook both verify the transaction server-side.
 6. Twale checks the reference, exact amount, and currency before marking the payment successful.
 7. A successfully paid shipment moves from `quoted` / `awaiting_payment` to `ready_for_matching`, and a shipment event is recorded.
+8. The payer can retrieve a server-authorized receipt for a confirmed payment and print or save it as PDF.
+9. Allowlisted operations administrators can reconcile pending, failed, and abandoned payments against Paystack. The tool never manually marks a payment as successful.
 
 A route estimate is not a quote and cannot be charged. An allowlisted operations administrator issues the final quote through the restricted Operations workspace. Only that approved database quote can be used to initialize checkout. Payment initialization is available only after an approved `quote_amount_minor` has been written to the shipment and the shipment status is `quoted` or `awaiting_payment`.
 
@@ -46,5 +48,7 @@ A route estimate is not a quote and cannot be charged. An allowlisted operations
 - Confirm changing the request body amount has no effect; the amount comes from the database.
 - Confirm successful verification changes the payment record and shipment once.
 - Confirm repeated callbacks/webhooks are idempotent.
+- Confirm receipts are returned only to the payer for a successful payment.
+- Confirm reconciliation uses the Paystack verify endpoint and never trusts a browser-supplied amount or status.
 - Confirm failed, abandoned, pending, or amount-mismatched transactions never move a shipment into matching.
 - Do not switch to live credentials until the business account, quote issuance, receipts, reconciliation, webhook configuration, and operational support process have been tested.
