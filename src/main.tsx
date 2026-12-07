@@ -45,7 +45,7 @@ function App(){
     <NavItem icon={<Radio/>} label="Radar" active={view==='radar'} onClick={()=>nav('radar')} count="LIVE"/>
     <NavItem icon={<Users/>} label="People" active={view==='people'} onClick={()=>nav('people')}/>
     <NavItem icon={<MessageCircle/>} label="Rooms" active={view==='rooms'} onClick={()=>nav('rooms')}/>
-    <NavItem icon={<BriefcaseBusiness/>} label="Opportunities" active={view==='opportunities'} onClick={()=>nav('opportunities')}/>
+    <NavItem icon={<BriefcaseBusiness/>} label="Opportunities" active={view==='opportunities'} onClick={()=>notify('Explore jobs, apprenticeships and training in Opportunities')}/>
     <NavItem icon={<MapPin/>} label="Twale Street" active={view==='street'} onClick={()=>nav('street')}/>
     <NavItem icon={<BookOpen/>} label="Stories" active={view==='stories'} onClick={()=>nav('stories')}/>
     <NavItem icon={<Clock3/>} label="History" active={view==='history'} onClick={()=>nav('history')}/>
