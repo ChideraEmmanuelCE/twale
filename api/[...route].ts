@@ -20,6 +20,7 @@ import paymentVerify from './payments/verify'
 import paymentWebhook from './payments/webhook'
 import shipmentProof from './shipments/proof'
 import tracking from './tracking'
+import notifications from './notifications'
 
 type Handler = (req: any, res: any) => unknown
 
@@ -46,6 +47,7 @@ const handlers: Record<string, Handler> = {
   'payments/webhook': paymentWebhook,
   'shipments/proof': shipmentProof,
   tracking,
+  notifications,
 }
 
 export default async function handler(req: any, res: any) {
