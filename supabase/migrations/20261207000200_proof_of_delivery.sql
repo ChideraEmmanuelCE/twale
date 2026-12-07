@@ -35,7 +35,7 @@ alter table public.delivery_proofs
 -- Existing legacy rows may not have driver/photo data. Enforce the new proof
 -- contract when the table is empty or all rows already satisfy it; otherwise
 -- preserve legacy rows while the RPC validates every new submission.
-do $
+do $$
 begin
   if not exists (
     select 1 from public.delivery_proofs
@@ -47,11 +47,11 @@ begin
       alter column photo_path set not null,
       alter column delivered_at set not null;
   end if;
-end $;
+end $$;
 
 -- Keep legacy confirmation columns intact for existing clients/records. New
 -- proof submissions always supply all new fields through the RPC below.
-do $
+do $$
 begin
   if not exists (select 1 from pg_constraint where conname = 'delivery_proofs_recipient_name_length_check') then
     alter table public.delivery_proofs
@@ -63,7 +63,7 @@ begin
       add constraint delivery_proofs_notes_length_check
       check (notes is null or char_length(notes) <= 500);
   end if;
-end $;
+end $$;
 
 create unique index if not exists delivery_proofs_photo_path_key
   on public.delivery_proofs(photo_path) where photo_path is not null;
