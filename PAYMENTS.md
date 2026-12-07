@@ -10,7 +10,7 @@ Configure these in the Vercel project **twale-showcase** for Production, Preview
 - `SUPABASE_SERVICE_ROLE_KEY`: the server-only service-role key from the Twale Supabase project. If the project uses the newer secret-key format, `SUPABASE_SECRET_KEY` is also accepted by the server helper.
 - `TWALE_APP_URL`: the trusted callback origin. The current Vercel alias is configured. Change it to `https://twale.ng` only after the custom domain is attached and serving the application.
 
-The Supabase service-role/secret key and Paystack secret key must never use a `VITE_` prefix and must never be committed to GitHub or sent to the browser.
+The Supabase service-role/secret key and Paystack secret key must never use a `VITE_` prefix and must never be committed to GitHub or sent to the browser.\n\n- `TWALE_ADMIN_EMAILS`: comma-separated list of verified account email addresses allowed to access the operations queue and issue quotes. Configure only trusted operations administrators. This is checked server-side; hiding the UI is not the authorization control.
 
 ## Paystack dashboard
 
@@ -34,7 +34,7 @@ The redirect callback is supplied during transaction initialization and returns 
 6. Twale checks the reference, exact amount, and currency before marking the payment successful.
 7. A successfully paid shipment moves from `quoted` / `awaiting_payment` to `ready_for_matching`, and a shipment event is recorded.
 
-A route estimate is not a quote and cannot be charged. Payment initialization is available only after an approved `quote_amount_minor` has been written to the shipment and the shipment status is `quoted` or `awaiting_payment`.
+A route estimate is not a quote and cannot be charged. An allowlisted operations administrator issues the final quote through the restricted Operations workspace. Only that approved database quote can be used to initialize checkout. Payment initialization is available only after an approved `quote_amount_minor` has been written to the shipment and the shipment status is `quoted` or `awaiting_payment`.
 
 ## QA checklist
 
