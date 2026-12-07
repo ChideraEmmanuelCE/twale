@@ -482,3 +482,56 @@
   .auth-form .password-field input{height:46px}
   .auth-form .form-grid{gap:12px}
 }
+
+
+/* Compact mobile navigation and account-aware header */
+.topbar{min-width:0}
+.topbar-left{min-width:0;flex:1}
+.breadcrumbs{min-width:0;white-space:nowrap}
+.breadcrumbs strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-actions{flex:none;gap:12px}
+@media(max-width:760px){
+ .topbar{height:60px;padding:0 14px;gap:10px}
+ .topbar-left{gap:7px}
+ .topbar-left .mobile-menu{width:36px;height:36px;flex:none;border:1px solid #e8eeeb;border-radius:10px;background:#fff}
+ .breadcrumbs{font-size:10px;gap:6px;overflow:hidden}
+ .breadcrumbs svg{width:12px;flex:none}
+ .breadcrumbs strong{max-width:42vw}
+ .topbar-actions{gap:7px}
+ .topbar-actions .demo-chip,
+ .topbar-actions .connected-chip,
+ .topbar-actions>.small-button{display:none}
+ .topbar-actions .icon-btn{width:35px;height:35px;border-radius:10px}
+ .topbar-avatar{width:34px;height:34px;flex:none}
+ .notification-pop{right:10px;top:54px;width:min(285px,calc(100vw - 20px))}
+ .sidebar{width:min(292px,86vw);padding:18px 14px max(12px,env(safe-area-inset-bottom))}
+ .brand-row{height:42px;margin-bottom:18px;padding:0 7px}
+ .sidebar-scroll{padding-right:1px}
+ .workspace-label,.nav-caption{font-size:8px;letter-spacing:1.1px;margin-bottom:8px}
+ .workspace-switch{min-height:50px;padding:8px}
+ .workspace-icon{width:30px;height:30px}
+ .side-nav{gap:2px}
+ .side-nav button{min-height:42px;padding:9px 11px;font-size:11px;gap:11px}
+ .side-nav button svg{width:17px;height:17px}
+ .nav-caption{margin-top:19px}
+ .manage-caption{margin-top:19px}
+ .sidebar-bottom{padding-top:10px}
+ .support-card{padding:11px;margin-bottom:10px}
+ .support-card p{font-size:8px;line-height:1.5}
+ .profile-mini{padding-top:11px}
+}
+@media(max-width:390px){
+ .topbar{padding:0 10px;gap:7px}
+ .topbar-left{gap:5px}
+ .breadcrumbs{font-size:9px;gap:4px}
+ .breadcrumbs strong{max-width:38vw}
+ .topbar-actions{gap:4px}
+ .topbar-actions .icon-btn{width:32px;height:32px}
+ .topbar-avatar{width:31px;height:31px}
+ .sidebar{width:min(280px,88vw);padding-left:12px;padding-right:12px}
+}
+@media(max-width:340px){
+ .breadcrumbs{font-size:8px}
+ .breadcrumbs strong{max-width:32vw}
+ .topbar-actions .notification-btn{display:none}
+}
