@@ -5,16 +5,45 @@ on conflict (id) do update
 set public = false, file_size_limit = 5242880,
     allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
+-- The original Twale core schema already creates delivery_proofs with
+-- confirmed_at / confirmation_method / proof_reference. Extend that table
+-- rather than assuming it is absent (CREATE TABLE IF NOT EXISTS won't alter it).
 create table if not exists public.delivery_proofs (
   id uuid primary key default gen_random_uuid(),
   shipment_id uuid not null unique references public.shipments(id) on delete restrict,
-  driver_id uuid not null references public.profiles(id) on delete restrict,
-  recipient_name text not null check (char_length(trim(recipient_name)) between 2 and 120),
-  photo_path text not null unique,
-  notes text null check (notes is null or char_length(notes) <= 500),
-  delivered_at timestamptz not null default now(),
+  driver_id uuid references public.profiles(id) on delete restrict,
+  recipient_name text,
+  photo_path text,
+  notes text,
+  delivered_at timestamptz default now(),
   created_at timestamptz not null default now()
 );
+
+alter table public.delivery_proofs
+  add column if not exists driver_id uuid references public.profiles(id) on delete restrict,
+  add column if not exists recipient_name text,
+  add column if not exists photo_path text,
+  add column if not exists notes text,
+  add column if not exists delivered_at timestamptz default now();
+
+-- Keep legacy confirmation columns intact for existing clients/records. New
+-- proof submissions always supply all new fields through the RPC below.
+do $
+begin
+  if not exists (select 1 from pg_constraint where conname = 'delivery_proofs_recipient_name_length_check') then
+    alter table public.delivery_proofs
+      add constraint delivery_proofs_recipient_name_length_check
+      check (recipient_name is null or char_length(trim(recipient_name)) between 2 and 120);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'delivery_proofs_notes_length_check') then
+    alter table public.delivery_proofs
+      add constraint delivery_proofs_notes_length_check
+      check (notes is null or char_length(notes) <= 500);
+  end if;
+end $;
+
+create unique index if not exists delivery_proofs_photo_path_key
+  on public.delivery_proofs(photo_path) where photo_path is not null;
 
 alter table public.delivery_proofs enable row level security;
 revoke all on public.delivery_proofs from anon, authenticated;
@@ -65,8 +94,14 @@ begin
   if not found then raise exception 'This delivery is not assigned to your account.'; end if;
   if v_status <> 'in_transit' then raise exception 'Proof of delivery can only be submitted for an in-transit shipment.'; end if;
 
-  insert into public.delivery_proofs (shipment_id, driver_id, recipient_name, photo_path, notes, delivered_at)
-  values (p_shipment_id, p_driver_id, v_recipient, v_photo, v_notes, v_delivered_at);
+  insert into public.delivery_proofs (
+    shipment_id, driver_id, recipient_name, photo_path, notes, delivered_at,
+    confirmed_at, proof_reference
+  )
+  values (
+    p_shipment_id, p_driver_id, v_recipient, v_photo, v_notes, v_delivered_at,
+    v_delivered_at, v_photo
+  );
 
   update public.shipments set status = 'delivered', updated_at = v_delivered_at
   where id = p_shipment_id and assigned_driver_id = p_driver_id and status = 'in_transit';
