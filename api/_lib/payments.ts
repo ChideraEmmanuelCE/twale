@@ -78,7 +78,7 @@ export async function applyVerifiedPayment(admin: SupabaseClient, payment: any, 
         updated_at: now,
       })
       .eq('id', payment.id)
-      .eq('status', 'pending')
+      .in('status', ['pending', 'failed', 'abandoned'])
       .select('id')
       .maybeSingle()
     if (error) throw error
