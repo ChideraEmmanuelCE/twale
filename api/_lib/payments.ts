@@ -65,50 +65,55 @@ export async function applyVerifiedPayment(admin: SupabaseClient, payment: any, 
     throw new Error('The verified Paystack transaction does not match the saved shipment payment.')
   }
 
-  if (payment.status === 'success') return { paid: true, alreadyPaid: true }
-
   const now = new Date().toISOString()
-  const { data: updated, error } = await admin.from('payment_records')
-    .update({
-      status: 'success',
-      paid_at: transaction.paid_at || now,
-      provider_transaction_id: transaction.id == null ? null : String(transaction.id),
-      checkout_url: null,
-      failure_reason: null,
-      updated_at: now,
-    })
-    .eq('id', payment.id)
-    .eq('status', 'pending')
-    .select('id')
-    .maybeSingle()
-  if (error) throw error
-
-  if (!updated) {
-    const { data: current, error: readError } = await admin.from('payment_records')
-      .select('status').eq('id', payment.id).single()
-    if (readError) throw readError
-    if (current.status !== 'success') throw new Error('This payment has already been reconciled. Refresh and check its status.')
-    return { paid: true, alreadyPaid: true }
+  let alreadyPaid = payment.status === 'success'
+  if (!alreadyPaid) {
+    const { data: updated, error } = await admin.from('payment_records')
+      .update({
+        status: 'success',
+        paid_at: transaction.paid_at || now,
+        provider_transaction_id: transaction.id == null ? null : String(transaction.id),
+        checkout_url: null,
+        failure_reason: null,
+        updated_at: now,
+      })
+      .eq('id', payment.id)
+      .eq('status', 'pending')
+      .select('id')
+      .maybeSingle()
+    if (error) throw error
+    if (!updated) {
+      const { data: current, error: readError } = await admin.from('payment_records')
+        .select('status').eq('id', payment.id).single()
+      if (readError) throw readError
+      if (current.status !== 'success') throw new Error('This payment is no longer pending and has not been confirmed.')
+      alreadyPaid = true
+    }
   }
 
   const { data: shipment, error: shipmentError } = await admin.from('shipments')
-    .select('id,status,tracking_code').eq('id', payment.shipment_id).single()
+    .select('id,status').eq('id', payment.shipment_id).single()
   if (shipmentError) throw shipmentError
 
   if (shipment.status === 'awaiting_payment' || shipment.status === 'quoted') {
-    const { error: updateShipmentError } = await admin.from('shipments')
+    const { data: changed, error: updateShipmentError } = await admin.from('shipments')
       .update({ status: 'ready_for_matching', updated_at: now })
       .eq('id', shipment.id)
       .in('status', ['awaiting_payment', 'quoted'])
+      .select('id')
+      .maybeSingle()
     if (updateShipmentError) throw updateShipmentError
-    await admin.from('shipment_events').insert({
-      shipment_id: shipment.id,
-      actor_id: payment.payer_id,
-      event_type: 'payment_confirmed',
-      description: 'Payment confirmed by Paystack. Shipment is ready for driver matching.',
-    })
+    if (changed) {
+      const { error: eventError } = await admin.from('shipment_events').insert({
+        shipment_id: shipment.id,
+        actor_id: payment.payer_id,
+        event_type: 'payment_confirmed',
+        description: 'Payment confirmed by Paystack. Shipment is ready for driver matching.',
+      })
+      if (eventError) throw eventError
+    }
   }
-  return { paid: true, alreadyPaid: false }
+  return { paid: true, alreadyPaid }
 }
 
 export function verifyPaystackSignature(rawBody: Buffer, signature: string, secret: string): boolean {
