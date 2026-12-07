@@ -133,6 +133,8 @@ declare
   v_message text;
 begin
   if tg_op = 'UPDATE' and new.status is not distinct from old.status then return new; end if;
+  -- Successful payments are announced by the shipment's payment_confirmed event to avoid duplicate alerts.
+  if new.status = 'success' then return new; end if;
   select tracking_code into v_tracking from public.shipments where id = new.shipment_id;
   v_title := case new.status
     when 'success' then 'Payment confirmed'
