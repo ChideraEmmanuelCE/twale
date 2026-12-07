@@ -1,0 +1,48 @@
+# Twale payments
+
+Twale uses Paystack-hosted checkout. The browser never receives the Paystack secret key and Twale does not collect or store card numbers, CVVs, bank passwords, or OTPs.
+
+## Server environment variables
+
+Configure these in the Vercel project **twale-showcase** for Production, Preview, and Development:
+
+- `PAYSTACK_SECRET_KEY`: use the Paystack **test secret key** (`sk_test_...`) during QA. Do not use a public key here.
+- `SUPABASE_SERVICE_ROLE_KEY`: the server-only service-role key from the Twale Supabase project. If the project uses the newer secret-key format, `SUPABASE_SECRET_KEY` is also accepted by the server helper.
+- `TWALE_APP_URL`: the trusted callback origin. The current Vercel alias is configured. Change it to `https://twale.ng` only after the custom domain is attached and serving the application.
+
+The Supabase service-role/secret key and Paystack secret key must never use a `VITE_` prefix and must never be committed to GitHub or sent to the browser.
+
+## Paystack dashboard
+
+Set the Paystack webhook URL to:
+
+`https://twale-showcase-ridea1.vercel.app/api/payments/webhook`
+
+When the production domain is connected, the webhook URL can be changed to:
+
+`https://twale.ng/api/payments/webhook`
+
+The redirect callback is supplied during transaction initialization and returns to `/?payment=callback&reference=...`.
+
+## Payment lifecycle
+
+1. An authenticated business account requests payment for a shipment it owns.
+2. The server loads the approved quote from Supabase. It does not accept a client-supplied amount.
+3. The server creates a pending payment record and initializes a Paystack transaction in NGN (kobo).
+4. The sender completes checkout on Paystack.
+5. The callback and signed `charge.success` webhook both verify the transaction server-side.
+6. Twale checks the reference, exact amount, and currency before marking the payment successful.
+7. A successfully paid shipment moves from `quoted` / `awaiting_payment` to `ready_for_matching`, and a shipment event is recorded.
+
+A route estimate is not a quote and cannot be charged. Payment initialization is available only after an approved `quote_amount_minor` has been written to the shipment and the shipment status is `quoted` or `awaiting_payment`.
+
+## QA checklist
+
+- Use only Paystack test-mode credentials first.
+- Confirm an unquoted draft cannot initialize checkout.
+- Confirm a sender cannot pay another sender's shipment.
+- Confirm changing the request body amount has no effect; the amount comes from the database.
+- Confirm successful verification changes the payment record and shipment once.
+- Confirm repeated callbacks/webhooks are idempotent.
+- Confirm failed, abandoned, pending, or amount-mismatched transactions never move a shipment into matching.
+- Do not switch to live credentials until the business account, quote issuance, receipts, reconciliation, webhook configuration, and operational support process have been tested.
