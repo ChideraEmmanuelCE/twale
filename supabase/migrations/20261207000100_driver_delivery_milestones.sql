@@ -1,6 +1,7 @@
 -- Driver milestone updates are transactional and scoped to the authenticated assigned driver.
 create or replace function public.twale_update_driver_milestone(
   p_shipment_id uuid,
+  p_driver_id uuid,
   p_next_status text,
   p_description text default null
 )
@@ -10,13 +11,13 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-  v_user_id uuid := auth.uid();
+  v_user_id uuid := p_driver_id;
   v_current_status text;
   v_tracking_code text;
   v_description text;
 begin
   if v_user_id is null then
-    raise exception 'Sign in to update this delivery.';
+    raise exception 'A driver identity is required.';
   end if;
 
   if p_next_status not in ('picked_up', 'in_transit', 'delivered') then
@@ -75,5 +76,5 @@ begin
 end;
 $$;
 
-revoke all on function public.twale_update_driver_milestone(uuid, text, text) from public;
-grant execute on function public.twale_update_driver_milestone(uuid, text, text) to authenticated;
+revoke all on function public.twale_update_driver_milestone(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.twale_update_driver_milestone(uuid, uuid, text, text) to service_role;
