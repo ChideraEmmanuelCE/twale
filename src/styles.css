@@ -355,3 +355,130 @@
 @keyframes assist-modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.assist-modal-backdrop{padding:12px}.assist-modal{height:min(820px,calc(100dvh - 24px));border-radius:16px}.assist-modal-body{padding:10px}.assist-modal .assist-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:9px}.assist-modal .assist-intro{grid-template-columns:auto 1fr;align-items:center;padding:11px 13px;gap:10px}.assist-modal .assist-emblem{width:37px;height:37px;border-radius:11px}.assist-modal .assist-emblem>svg{width:20px;height:20px}.assist-modal .assist-intro h2{margin:3px 0;font-size:16px}.assist-modal .assist-intro p{font-size:8px;line-height:1.45}.assist-modal .assist-capabilities{display:none}.assist-modal .assist-chat{min-height:0}.assist-modal .assist-messages{padding:12px}.assist-modal .assist-message{max-width:98%}}
 @media(max-width:480px){.assist-modal-head{padding:13px 15px}.assist-modal-head h2{font-size:15px}.assist-modal-head p{font-size:8px}.assist-modal-body{padding:7px}.assist-modal .assist-chat-head{padding:10px}.assist-modal .assist-version{font-size:5px}.assist-modal .assist-suggestions{padding:8px 10px 0}.assist-modal .assist-suggestions button{font-size:7px}.assist-modal .assist-composer{padding:9px}.assist-modal .assist-composer input{padding:10px;font-size:10px}.assist-modal .assist-disclaimer{font-size:7px;padding:0 10px 9px}}
+
+
+/* Twale form controls: consistent typography, placeholder treatment and focus states */
+.shipment-form input::placeholder,
+.shipment-form textarea::placeholder{
+  color:#a0ada5;
+  opacity:1;
+  font-family:'DM Sans',sans-serif;
+  font-size:10px;
+  font-weight:400;
+  letter-spacing:.005em;
+}
+.shipment-form input,
+.shipment-form select,
+.shipment-form textarea{
+  color:#294b3d;
+  font-family:'DM Sans',sans-serif;
+  font-size:11px;
+  line-height:1.4;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.shipment-form input:focus,
+.shipment-form select:focus,
+.shipment-form textarea:focus{
+  outline:none;
+  border-color:#5c9b83!important;
+  background:#fff!important;
+  box-shadow:0 0 0 3px #0e766714;
+}
+.shipment-form input:focus::placeholder,
+.shipment-form textarea:focus::placeholder{color:#b4c0b8}
+.shipment-form select{
+  appearance:none;
+  -webkit-appearance:none;
+  padding-right:34px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c9185' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 12px center!important;
+  background-size:14px!important;
+}
+.shipment-form input:-webkit-autofill,
+.shipment-form input:-webkit-autofill:hover,
+.shipment-form input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#294b3d;
+  box-shadow:0 0 0 1000px #fbfdfb inset;
+  transition:background-color 9999s ease-out 0s;
+}
+.auth-form{padding-top:23px}
+.auth-form .field-label,
+.auth-form .form-grid label{
+  display:grid;
+  gap:8px;
+  color:#496456;
+  font-family:'DM Sans',sans-serif;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+.auth-form .field-label>input,
+.auth-form .field-label>select,
+.auth-form .form-grid input,
+.auth-form .form-grid select,
+.auth-form .password-field{
+  width:100%;
+  min-width:0;
+  height:46px;
+  border:1px solid #e1eae3;
+  border-radius:10px;
+  background:#f9fbf9;
+}
+.auth-form .field-label>input,
+.auth-form .field-label>select,
+.auth-form .form-grid input,
+.auth-form .form-grid select{
+  padding:0 14px;
+}
+.auth-form .field-label>input::placeholder,
+.auth-form .form-grid input::placeholder,
+.auth-form .password-field input::placeholder{
+  color:#a5b1a9;
+  font-size:10px;
+  font-weight:400;
+}
+.auth-form .password-field{
+  padding:0 5px 0 0;
+  overflow:hidden;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.auth-form .password-field:focus-within{
+  border-color:#5c9b83;
+  background:#fff;
+  box-shadow:0 0 0 3px #0e766714;
+}
+.auth-form .password-field input{
+  height:44px;
+  padding:0 14px;
+  background:transparent;
+  font-size:11px;
+}
+.auth-form .password-field input:focus{box-shadow:none}
+.auth-form .password-field button{
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  color:#789084;
+  transition:background .18s ease,color .18s ease;
+}
+.auth-form .password-field button:hover{background:#edf4ef;color:#0e7667}
+.auth-form .form-grid{gap:15px;margin-bottom:15px}
+.auth-form>.field-label{margin-bottom:15px}
+.auth-form .form-notice{margin-top:18px;padding:13px 14px;line-height:1.65}
+.auth-form .modal-actions{margin-top:21px}
+.auth-form .auth-switch{margin-top:7px;padding:12px;border-radius:8px;transition:background .18s ease}
+.auth-form .auth-switch:hover{background:#f1f7f2}
+.auth-form input:focus-visible,
+.auth-form select:focus-visible{outline:none}
+@media(max-width:560px){
+  .auth-form .field-label>input,
+  .auth-form .field-label>select,
+  .auth-form .form-grid input,
+  .auth-form .form-grid select,
+  .auth-form .password-field{height:48px}
+  .auth-form .password-field input{height:46px}
+  .auth-form .form-grid{gap:12px}
+}
