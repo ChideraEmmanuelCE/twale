@@ -202,3 +202,27 @@
 .payment-action-card small{font-size:9px;line-height:1.55;color:#708278}
 .payment-action-card .button{display:flex;align-items:center;justify-content:center}
 .failed-tag{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border-radius:20px;background:#fff0ee;color:#a3483c;font-size:8px;font-weight:800;text-transform:capitalize;white-space:nowrap}
+
+/* Restricted operations and quote review */
+.operations-layout{display:grid;gap:18px;max-width:1120px}
+.operations-panel{padding:20px}
+.operations-note{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border-radius:9px;background:#f3f8f4;color:#60796a;font-size:10px;line-height:1.6;margin:14px 0}
+.operations-note svg{flex:none;color:#347b5d;margin-top:1px}
+.operations-queue{display:grid;gap:12px}
+.operations-shipment{border:1px solid #e7ece8;border-radius:11px;padding:15px;display:grid;gap:13px}
+.operations-shipment-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.operations-shipment-head>div{display:grid;gap:5px;min-width:0}
+.operations-shipment-head>div>strong{font-size:12px;color:#294b3d}
+.operations-route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:12px;background:#f8faf8;border-radius:8px}
+.operations-route>div{display:grid;gap:5px;min-width:0}
+.operations-route small{font-size:7px;letter-spacing:.08em;font-weight:800;color:#8b9a91}
+.operations-route strong{font-size:10px;line-height:1.5;color:#385446;overflow-wrap:anywhere}
+.operations-route>svg{color:#96a59c}
+.operations-estimates{display:flex;flex-wrap:wrap;gap:10px 20px}
+.operations-estimates span{display:grid;gap:4px;font-size:8px;color:#8a9990}
+.operations-estimates strong{font-size:10px;color:#536b5d}
+.operations-quote-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.operations-quote-row .field{margin:0}
+.operations-quote-row .button{height:39px;white-space:nowrap}
+.operations-locked-note{font-size:9px;color:#a06b37;line-height:1.5}
+@media(max-width:560px){.operations-panel{padding:14px}.operations-route{grid-template-columns:1fr;gap:9px}.operations-route>svg{transform:rotate(90deg)}.operations-quote-row{grid-template-columns:1fr}.operations-quote-row .button{width:100%;justify-content:center}}
