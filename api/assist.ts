@@ -115,7 +115,23 @@ function correctCommonTypos(value: string) {
     return candidates.length === 1 ? candidates[0] : word
   }).join(' ')
 }
-function fallback(message: string, role: string, history: AssistMessage[] = []) {
+const screenGuidance: Record<string, string> = {
+  Overview: 'This overview shows account-backed shipment or driver activity. New accounts start at zero; the figures are not sample transactions. Businesses can choose New shipment to create a draft. Drivers should complete verification before expecting live offers.',
+  Shipments: 'Use New shipment to enter recipient, pickup, delivery and package details. Save creates a draft. Route distance and fee previews are indicative; Twale Operations must issue the approved quote before the shipment can be paid and matched.',
+  Tracking: 'Enter the shipment tracking reference to view recorded milestones. The timeline shows the latest event recorded by Twale; it is not continuous GPS or a live driver map.',
+  Payments: 'The wallet balance and funding-method selector are demo previews and do not move money. A real shipment payment is available only after Operations issues an approved quote, using the Pay now checkout. Never enter a PIN, OTP or CVV in chat.',
+  Drivers: 'This business page shows driver information only after a verified partner is matched to a shipment. Operations controls dispatch and only verified drivers can receive live offers.',
+  'Driver overview': 'This overview shows your active and completed assignments, eligible offers and payout records. Only recorded Operations payouts count as earnings. Complete verification to become eligible for offers.',
+  'Delivery offers': 'Verified drivers can review offers sent by Twale Operations. Check the route, package weight and details before accepting. An accepted offer must appear in My deliveries before pickup.',
+  'My deliveries': 'Record pickup and in-transit milestones in order. To complete a delivery, use Confirm delivery, enter the receiver name and submit a private proof photo. Do not mark a parcel delivered before handover.',
+  Earnings: 'This page shows payout records created by Twale Operations. Paid and pending totals are based on the ledger; Twale does not automatically transfer money from this screen.',
+  Verification: 'Submit the required identity, vehicle and driver-licence documents through the secure upload form. Operations reviews the documents. Uploading them does not automatically verify your account.',
+  Operations: 'Authorized Operations users can review shipment drafts, issue approved quotes, reconcile provider payments, send offers to verified drivers, review verification documents and record payouts. Recording a payout does not itself transfer money.',
+  Profile: 'Use this page to complete your business or driver details. Profile completion is separate from driver identity verification, which must be reviewed by Operations.',
+  Settings: 'Use Settings to reach your profile and account security options. Product integrations and feature availability are shown according to the current Twale rollout.'
+}
+
+function fallback(message: string, role: string, history: AssistMessage[] = [], screen = 'Overview', signedIn = false) {
   const q = normalize(message)
   const previousUser = [...history].reverse().find(item => item.role === 'user')?.content || ''
   const followUp = /^(and|then|what next|how so|why|it still|that did not|same issue|what if|can i|should i)\b/.test(q)
@@ -123,6 +139,10 @@ function fallback(message: string, role: string, history: AssistMessage[] = []) 
   const searchText = correctCommonTypos(rawSearchText)
   const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(message.trim().toLowerCase())
   if (greeting) return `Hello. I'm Twale Assist, running in offline knowledge mode. I can guide you through Twale and general parcel-logistics operations. You're in the ${role} workspace. What would you like to solve?`
+  if (/^(what can i do here|what is this page|how do i use this page|help me with this screen|what should i do next|what is this screen for)\\??$/.test(q) && screenGuidance[screen]) {
+    const accountNote = signedIn ? ' You are signed in, so account-backed actions shown on this page use your Twale records.' : ' Sign in to use account-backed actions; do not treat demo previews as live bookings or payments.'
+    return screenGuidance[screen] + accountNote
+  }
 
   const ranked = knowledge.map(item => {
     let score = 0
@@ -173,6 +193,8 @@ export default async function handler(req: any, res: any) {
   const history: AssistMessage[] = Array.isArray(req.body?.history) ? req.body.history.slice(-8).filter((m: any) => ['user', 'assistant'].includes(m?.role) && typeof m?.content === 'string').map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) })) : []
   if (!message || message.length > 2000) return sendJson(res, 400, { error: 'Enter a message of up to 2,000 characters.' })
 
-  return sendJson(res, 200, { answer: fallback(message, role, history), mode: 'knowledge', questionCoverage: generatedQuestionCount })
+  const screen = ['Overview','Shipments','Tracking','Payments','Drivers','Driver overview','Delivery offers','My deliveries','Earnings','Verification','Operations','Profile','Settings'].includes(String(req.body?.screen)) ? String(req.body.screen) : 'Overview'
+  const signedIn = req.body?.signedIn === true
+  return sendJson(res, 200, { answer: fallback(message, role, history, screen, signedIn), mode: 'knowledge', questionCoverage: generatedQuestionCount })
 
 }
