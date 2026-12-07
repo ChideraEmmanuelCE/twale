@@ -15,3 +15,80 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
 .wordmark{font-family:Manrope,sans-serif;font-size:26px;font-weight:800;letter-spacing:-1.8px;color:#fff}.wordmark-dot{font-size:28px;color:#edc574;font-weight:800;margin-left:-2px}
+
+/* Clean UI refinement: stronger hierarchy, calmer spacing and readable controls */
+.sidebar{padding:24px 16px 15px}
+.brand-row{margin-bottom:28px}
+.nav-caption{margin-top:27px}
+.side-nav{gap:3px}
+.side-nav button{min-height:42px;font-size:12px;padding:10px 12px}
+.workspace-switch{min-height:54px}
+.support-card{padding:13px;margin-bottom:13px}
+.topbar{height:72px}
+.page-content{padding-top:38px}
+.page-heading{margin-bottom:28px}
+.page-heading h1{font-size:29px;letter-spacing:-1.15px}
+.page-heading p{font-size:12px;line-height:1.55}
+.date-line{font-size:10px}
+.metrics-grid{gap:16px;margin-bottom:18px}
+.metric-card{padding:18px 19px 16px;border-radius:12px}
+.metric-icon{width:36px;height:36px;margin-bottom:14px}
+.metric-label{font-size:11px}
+.metric-value{font-size:26px;margin:6px 0 9px}
+.metric-foot{font-size:10px}
+.metric-foot b{font-size:10px}
+.panel{padding:21px;border-radius:12px}
+.panel-heading h2{font-size:15px}
+.panel-heading p{font-size:10px}
+.select-button,.filter-control select{font-size:10px}
+.chart-legend{font-size:9px}
+.route-row{padding:17px 0}
+.route-row strong{font-size:11px}
+.route-row small{font-size:9px}
+.route-row>b{font-size:11px}
+.shipments-panel{padding-bottom:0}
+.shipment-table th{font-size:9px;padding:13px 10px}
+.shipment-table td{font-size:10px;padding:14px 10px}
+.tracking-link{font-size:10px}
+.recipient-cell{font-size:10px}
+.recipient-cell .avatar{width:29px;height:29px}
+.date-cell{font-size:9px!important}
+.status-pill{font-size:9px;padding:6px 9px}
+.insight-card,.privacy-card{padding:17px;border-radius:11px}
+.insight-card strong,.privacy-card strong{font-size:11px}
+.insight-card p,.privacy-card p{font-size:10px}
+.dashboard-footer{font-size:9px}
+.button{font-size:11px}
+.demo-chip{font-size:9px}
+.breadcrumbs{font-size:11px}
+.driver-welcome{padding:26px 28px;border-radius:13px}
+.driver-welcome h2{font-size:24px}
+.driver-welcome p{font-size:11px}
+.offer-card{padding:15px}
+.offer-top{font-size:9px}
+.offer-route strong{font-size:11px}
+.offer-bottom small{font-size:9px}
+.journey-visual strong{font-size:14px}
+@media(max-width:1100px){
+ .page-content{padding:30px 24px}
+ .metric-card{padding:15px}
+ .metric-value{font-size:23px}
+}
+@media(max-width:760px){
+ .topbar{height:62px}
+ .page-content{padding:25px 16px 15px}
+ .page-heading h1{font-size:25px}
+ .page-heading p{font-size:11px}
+ .metrics-grid{gap:10px}
+ .metric-card{padding:14px}
+ .metric-value{font-size:21px}
+ .metric-label{font-size:10px}
+ .metric-foot,.metric-foot b{font-size:9px}
+ .panel{padding:16px}
+ .shipments-panel{padding:15px 0 0}
+ .shipment-table th{font-size:8px}
+ .shipment-table td{font-size:9px}
+ .status-pill{font-size:8px}
+ .dashboard-footer{font-size:8px}
+ .driver-welcome{padding:19px}
+}
