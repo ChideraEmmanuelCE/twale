@@ -1,4 +1,4 @@
-import { getAdminClient, sendJson } from '../../server/payments'
+import { getAdminClient, sendJson } from '../server/payments'
 
 const statusLabels: Record<string, string> = {
   draft: 'Draft',
