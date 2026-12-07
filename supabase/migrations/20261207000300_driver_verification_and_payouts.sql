@@ -48,3 +48,49 @@ revoke all on public.driver_payouts from anon, authenticated;
 grant select, insert, update, delete on public.driver_payouts to service_role;
 
 create unique index if not exists driver_verification_one_pending_per_driver_idx on public.driver_verification_submissions(driver_id) where status = 'pending';
+
+create or replace function public.twale_review_driver_verification(
+  p_submission_id uuid,
+  p_admin_id uuid,
+  p_decision text,
+  p_reason text default null
+)
+returns table (submission_id uuid, driver_id uuid, status text)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_driver_id uuid;
+  v_reason text := nullif(trim(coalesce(p_reason, '')), '');
+  v_status text;
+begin
+  if p_admin_id is null then raise exception 'An operations reviewer is required.'; end if;
+  if p_decision not in ('approve','reject') then raise exception 'Choose approve or reject.'; end if;
+  if p_decision = 'reject' and (v_reason is null or char_length(v_reason) < 5) then
+    raise exception 'A clear rejection reason is required.';
+  end if;
+
+  select s.driver_id into v_driver_id
+  from public.driver_verification_submissions s
+  where s.id = p_submission_id and s.status = 'pending'
+  for update;
+  if not found then raise exception 'This verification submission is no longer awaiting review.'; end if;
+
+  v_status := case when p_decision = 'approve' then 'verified' else 'rejected' end;
+  update public.driver_profiles
+    set verification_status = v_status
+    where user_id = v_driver_id;
+  if not found then raise exception 'Driver profile not found.'; end if;
+
+  update public.driver_verification_submissions
+    set status = case when p_decision = 'approve' then 'approved' else 'rejected' end,
+        rejection_reason = case when p_decision = 'approve' then null else v_reason end,
+        reviewed_at = now(), reviewed_by = p_admin_id, updated_at = now()
+    where id = p_submission_id and status = 'pending';
+
+  return query select p_submission_id, v_driver_id, v_status;
+end;
+$$;
+revoke all on function public.twale_review_driver_verification(uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.twale_review_driver_verification(uuid, uuid, text, text) to service_role;
