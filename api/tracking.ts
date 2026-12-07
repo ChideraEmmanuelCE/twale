@@ -44,7 +44,7 @@ export default async function handler(req: any, res: any) {
         weightKg: shipment.weight_kg == null ? null : Number(shipment.weight_kg),
         originCity: shipment.origin_city,
         destinationCity: shipment.destination_city,
-        status: statusLabels[shipment.status] || 'In progress',
+        status: statusLabels[shipment.status] || 'Draft',
         createdAt: shipment.created_at,
       },
       events: (events || []).map((event: any) => ({
