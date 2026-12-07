@@ -129,7 +129,7 @@ function App(){
    {active==='Verification'&&<DriverVerification notify={notify}/>}
    {active==='Profile'&&<ProfilePage profile={profile} setProfile={saveProfile} editing={profileEdit} setEditing={setProfileEdit} openAccount={()=>openAccount('signup')} isAuthenticated={!!authUser}/>}
    {active==='Settings'&&<SettingsPage notify={notify} openAccount={()=>openAccount('signup')}/>}
-   <footer className="dashboard-footer"><span>© 2026 Twale · Delivery operations, made clearer.</span><span><ShieldCheck size={13}/> Demo data stays on this device</span></footer>
+   <footer className="dashboard-footer"><span>© 2026 Twale · Delivery operations, made clearer.</span><span><ShieldCheck size={13}/> Demo records are local; signed-in bookings are stored securely</span></footer>
   </div>
  </main>
  {selected&&<ShipmentDetail shipment={selected} close={()=>setSelected(null)} setStatus={setStatus} assignDriver={assignDemoDriver} notify={notify} isAuthenticated={!!authUser} pay={payForShipment} paying={payingShipmentId===selected.databaseId}/>}
