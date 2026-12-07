@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import {
   authenticateRequest, getPaymentConfig, paystackRequest, safeAppOrigin, sendJson,
-} from '../_lib/payments'
+} from '../../server/payments'
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed.' })
