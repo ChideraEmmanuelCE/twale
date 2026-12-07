@@ -23,7 +23,7 @@
     },
     {
       "src": "/api/(.*)",
-      "dest": "/api/[...route].ts"
+      "dest": "/api/[...route].ts?route=$1"
     },
     {
       "handle": "filesystem"
