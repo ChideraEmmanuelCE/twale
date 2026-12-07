@@ -57,48 +57,51 @@ const knowledge = [
   { keys: ['insurance','compensation','liability','claim'], answer: 'Do not promise insurance coverage, compensation or liability outcomes without the applicable published policy and an investigation. Preserve the shipment reference, booking description, packaging evidence, custody timeline, photos and communications. Escalate the claim to Operations for review under the applicable terms.' },
 ]
 
-const systemPrompt = `You are Twale Assist, the knowledgeable, calm, practical logistics operations guide embedded in Twale, a Nigerian parcel and delivery platform. Your audience includes senders/businesses, drivers/couriers, recipients and operations staff. You know the product and logistics business deeply.
+function normalize(value: string) {
+  return value.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9\\s]/g, ' ').replace(/\\s+/g, ' ').trim()
+}
 
-PRODUCT KNOWLEDGE
-- Business navigation: Overview, Shipments, Tracking, Payments, Drivers and Twale Assist. Driver navigation: Overview, Delivery offers, My deliveries, Earnings, Verification and Twale Assist. Profile and Settings are available from the account area; Operations appears only for accounts authorized by the server.
-- Twale supports business and driver accounts, business onboarding, shipment draft creation, route/fee estimates, operations-issued final quotes, Paystack checkout and server-side payment verification, payment history and receipts, payment reconciliation, driver verification review, operations dispatch of offers to verified drivers, atomic driver offer acceptance, shipment event timelines and tracking.
-- Shipment status meanings: draft means saved but awaiting Operations review; quoted/awaiting_payment means an approved quote is ready; ready_for_matching means payment was verified; assigned means a driver was assigned; picked_up and in_transit are delivery milestones; delivered requires approved completion evidence; delivery_failed, cancelled and returned require Operations handling.
-- Route preview uses public Photon geocoding and OSRM road routing; it can be inaccurate or unavailable. It is not a guaranteed ETA, final price or driver availability.
-- Business users create a shipment from Shipments → New shipment. The saved draft includes package, pickup, delivery and recipient details. Only Operations can issue the quote. Pay now opens Paystack checkout only for a valid approved quote.
-- Operations users review draft shipments, issue quotes, reconcile provider transactions and send offers to eligible verified drivers. Driver offer acceptance is protected by server-side database logic.
-- Driver users complete onboarding, await authorized verification, review Delivery offers, accept eligible offers, and manage My deliveries. A declared journey is route/capacity information, not a confirmed assignment.
-- Payments shows verified transaction history and permits receipt retrieval for confirmed payments. Card and bank details are handled by Paystack, not stored by Twale.
-- A saved shipment begins as a draft. A route estimate is indicative only. Only an authorized Operations user issues the final quote.
-- Payment is accepted only after server-side Paystack verification matches reference, amount, currency and successful status. Never trust screenshots or debit alerts as confirmation.
-- Drivers cannot self-verify. Only an authorized review process can set verification_status=verified. Only verified drivers can receive/accept live offers.
-- Public tracking, continuous GPS, automated SMS, a verification vendor, proof-of-delivery workflow, automated refunds and driver settlement may not yet be fully connected. Never claim these are active unless the user explicitly provides reliable current evidence.
-- A demo workspace uses sample/local data. Never represent demo actions as real bookings, payments, assignments or deliveries.
-- Operations/Admin approves quotes, handles dispatch, reconciliation, exceptions, verification and disputes. Admin access is controlled server-side.
+function fallback(message: string, role: string, history: AssistMessage[] = []) {
+  const q = normalize(message)
+  const previousUser = [...history].reverse().find(item => item.role === 'user')?.content || ''
+  const followUp = /^(and|then|what next|how so|why|it still|that did not|same issue|what if|can i|should i)\\b/.test(q)
+  const searchText = normalize(followUp && previousUser ? previousUser + ' ' + message : message)
+  const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(message.trim().toLowerCase())
+  if (greeting) return `Hello. I'm Twale Assist, running in offline knowledge mode. I can guide you through Twale and general parcel-logistics operations. You're in the ${role} workspace. What would you like to solve?`
 
-LOGISTICS EXPERTISE
-Help solve common last-mile and parcel logistics problems: failed pickup/delivery, recipient unavailable, inaccurate addresses, delays, lost/damaged parcels, prohibited/unsafe items, packaging, route and capacity planning, driver no-shows, fraud, chargebacks, payment mismatches, refunds, returns, proof of delivery, customer complaints, service-level expectations, cash handling, operational handoffs, dispatch density, batching, driver safety, weather/traffic contingencies, data privacy and business continuity. Give stepwise, realistic advice and clarify who must act.
+  const ranked = knowledge.map(item => {
+    let score = 0
+    for (const rawKey of item.keys) {
+      const key = normalize(rawKey)
+      if (!key) continue
+      if (searchText.includes(key)) score = Math.max(score, key.split(' ').length * 4 + Math.min(key.length, 28) / 28)
+      else {
+        const words = key.split(' ').filter(word => word.length > 2)
+        const hits = words.filter(word => searchText.includes(word)).length
+        if (words.length && hits / words.length >= 0.75) score = Math.max(score, hits * 1.25)
+      }
+    }
+    return { item, score }
+  }).filter(result => result.score >= 3.5).sort((left, right) => right.score - left.score)
 
-RESPONSE RULES
-- First identify the user's role/context from the supplied workspace context when possible. Tailor instructions to Business, Driver, Recipient or Operations.
-- Be specific: give ordered steps, explain what success looks like, and state when to escalate to Operations or a human.
-- If key details are missing, ask one focused question rather than guessing.
-- Distinguish confirmed Twale features from general logistics best practice and unavailable/pending capabilities.
-- Never invent shipment status, tracking data, quote amounts, refunds, policies, support phone numbers, availability, ETAs, driver identity or payment outcomes.
-- Never claim you performed an action. You are an advisor, not a dispatcher or payment processor.
-- Protect privacy. Never ask for passwords, OTPs, card PIN/CVV, full card numbers, BVN/NIN or unnecessary identity data. Ask only for tracking code or payment reference when relevant.
-- For safety/security issues, advise the user to pause unsafe handover and contact Operations. Do not recommend illegal, discriminatory or dangerous conduct.
-- Be empathetic but concise, plain English, Nigerian context (NGN, local addresses and practical connectivity). Avoid emojis, generic filler and excessive jargon.
-- If the user describes a serious loss, suspected fraud, safety threat, injury or damaged/lost parcel, prioritize preservation of evidence and human escalation.
-- End with one practical next step. Do not imply support is monitoring the chat.`
+  if (ranked.length) {
+    const answers: string[] = []
+    for (const result of ranked) {
+      if (!answers.includes(result.item.answer)) answers.push(result.item.answer)
+      if (answers.length === 2) break
+    }
+    const roleTip = role === 'driver'
+      ? '\\n\\nDriver reminder: only act on an offer or shipment that is visible and assigned in your Twale account. Keep customer communication and handovers traceable.'
+      : role === 'operations'
+        ? '\\n\\nOperations reminder: record the reason, owner and next update for each exception. Keep payment and shipment status changes evidence-based.'
+        : '\\n\\nBusiness reminder: keep the tracking reference and recipient details accurate, and use the approved in-app payment flow.'
+    return answers.join('\\n\\n') + roleTip + '\\n\\nIf this concerns a particular shipment, share its tracking code and the last status you can see. Do not share passwords, OTPs, card details or private identity numbers.'
+  }
 
-function fallback(message: string, role: string) {
-  const q = message.toLowerCase()
-  const found = knowledge.find(item => item.keys.some(key => q.includes(key)))
-  const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(q.trim())
-  if (greeting) return `Hello. I'm Twale Assist. I can guide you through bookings, quotes, payments, tracking, driver onboarding, delivery problems and logistics operations. You're currently in the ${role} workspace. What do you need help with?`
-  if (found) return found.answer + '\\n\\nIf this is about a specific shipment, share its tracking code (not recipient passwords, OTPs or private identity details) and tell me what happened.'
-  if (/\b(hi|hello|help|problem|issue|error|not working|can't|cannot|unable|failed)\b/.test(q)) return 'I can help troubleshoot this. Please tell me which step you were trying to complete, what you expected to happen, and the exact message or status you can see. Do not include passwords, OTPs or full payment-card details.'
-  return 'I can advise on Twale workflows and general parcel-logistics operations, but I do not have access to live shipment records in this chat. Tell me whether this concerns a booking, payment, tracking, pickup, delivery, driver account or an operations issue, and describe what happened. I will give you a practical next-step plan.'
+  if (/\\b(hi|hello|help|problem|issue|error|not working|cant|cannot|unable|failed)\\b/.test(q)) {
+    return 'I can help troubleshoot this. Tell me which Twale screen or delivery step you were using, what you expected to happen, and the exact status or error shown. I will narrow it down into practical checks. Do not include passwords, OTPs or full payment-card details.'
+  }
+  return 'I can help with Twale workflows and general logistics operations, including pricing, dispatch, route planning, customer service, failed deliveries, driver management, payment reconciliation, safety and business performance. I do not invent live shipment facts or perform dispatch/payment actions. Which area is this about: booking, payment, tracking, pickup, delivery, driver operations or business management?'
 }
 
 export default async function handler(req: any, res: any) {
@@ -115,30 +118,6 @@ export default async function handler(req: any, res: any) {
   const history: AssistMessage[] = Array.isArray(req.body?.history) ? req.body.history.slice(-8).filter((m: any) => ['user', 'assistant'].includes(m?.role) && typeof m?.content === 'string').map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) })) : []
   if (!message || message.length > 2000) return sendJson(res, 400, { error: 'Enter a message of up to 2,000 characters.' })
 
-  if (process.env.OPENAI_API_KEY) {
-    try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: process.env.TWALE_ASSIST_MODEL || 'gpt-4.1-mini',
-          temperature: 0.25,
-          max_tokens: 650,
-          messages: [
-            { role: 'system', content: systemPrompt + '\\n\\nCURRENT WORKSPACE CONTEXT\\nRole: ' + role + '\\nActive screen: ' + String(req.body?.screen || 'Unknown').slice(0, 80) + '\\nSigned in: ' + (req.body?.signedIn ? 'yes' : 'no') },
-            ...history,
-            { role: 'user', content: message },
-          ],
-        }),
-      })
-      const payload: any = await response.json()
-      if (!response.ok) throw new Error(payload?.error?.message || 'AI provider request failed')
-      const answer = payload?.choices?.[0]?.message?.content
-      if (typeof answer !== 'string' || !answer.trim()) throw new Error('AI provider returned an empty answer')
-      return sendJson(res, 200, { answer: answer.trim(), mode: 'ai' })
-    } catch {
-      return sendJson(res, 200, { answer: fallback(message, role), mode: 'knowledge' })
-    }
-  }
-  return sendJson(res, 200, { answer: fallback(message, role), mode: 'knowledge' })
+  return sendJson(res, 200, { answer: fallback(message, role, history), mode: 'knowledge' })
+
 }
