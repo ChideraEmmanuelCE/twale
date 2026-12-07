@@ -154,3 +154,12 @@
 .sidebar-scroll .workspace-label,.sidebar-scroll .workspace-switch,.sidebar-scroll .nav-caption,.sidebar-scroll .side-nav{flex-shrink:0}
 .sidebar-bottom{flex:0 0 auto;margin-top:0;padding-top:12px;background:#073f3a}
 @media(max-width:760px){.sidebar{height:100vh;height:100dvh;overflow:hidden}.sidebar-scroll{min-height:0}.sidebar-bottom{padding-bottom:max(0px,env(safe-area-inset-bottom))}}
+
+/* Supabase account state and form feedback */
+.connected-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:20px;background:#e7f3ed;color:#176b4d;font-size:9px;font-weight:800;letter-spacing:.06em}
+.connected-chip i{width:6px;height:6px;border-radius:50%;background:#1b9a68;box-shadow:0 0 0 3px #cce8da}
+.auth-error,.auth-message{padding:11px 13px;border-radius:9px;font-size:11px;line-height:1.55}
+.auth-error{background:#fff0ed;color:#a33e2f;border:1px solid #f4d2cb}
+.auth-message{background:#edf7f1;color:#276a49;border:1px solid #d5eadd}
+.auth-switch{display:block;width:100%;border:0;background:transparent;color:#0d6b5d;font:700 11px Manrope,sans-serif;padding:9px;cursor:pointer}
+@media(max-width:560px){.topbar-actions .connected-chip,.topbar-actions .demo-chip{display:none}.topbar-actions .small-button{padding:8px 9px;font-size:10px}}
