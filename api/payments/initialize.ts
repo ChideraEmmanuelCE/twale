@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import {
   authenticateRequest, getPaymentConfig, paystackRequest, safeAppOrigin, sendJson,
 } from '../_lib/payments'
@@ -67,7 +68,7 @@ export default async function handler(req: any, res: any) {
       if (error) throw error
     }
 
-    const reference = 'TW' + Date.now().toString(36).toUpperCase() + crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()
+    const reference = 'TW' + Date.now().toString(36).toUpperCase() + randomBytes(8).toString('hex').toUpperCase()
     const expiresAt = new Date(now + 30 * 60 * 1000).toISOString()
     const { data: payment, error: insertError } = await admin.from('payment_records')
       .insert({
