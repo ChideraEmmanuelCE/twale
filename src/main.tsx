@@ -130,7 +130,31 @@ function App(){
  const reconcileAdminPayment=async(paymentId:string)=>{const client=supabase;if(!client||!isAdmin){notify('You are not authorized to reconcile payments.');return}const {data:{session}}=await client.auth.getSession();if(!session?.access_token){notify('Sign in again to continue.');return}const response=await fetch('/api/admin/payments?operation=reconcile',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({paymentId})});const payload=await response.json().catch(()=>({}));if(!response.ok&&response.status!==202){notify(payload.error||'Payment could not be reconciled.');return}notify(payload.message||'Payment reconciliation checked.');await loadAdminQueue();if(authUser)await hydrateUser(authUser)}
  const loadReceipt=async(paymentId:string)=>{const client=supabase;if(!client){notify('Sign in to view a payment receipt.');return}setReceiptLoading(paymentId);try{const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error('Your session has expired. Sign in again.');const response=await fetch('/api/payments/receipt?paymentId='+encodeURIComponent(paymentId),{headers:{Authorization:'Bearer '+session.access_token}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'Receipt could not be loaded.');setReceipt(payload.receipt as ReceiptData)}catch(error){notify(error instanceof Error?error.message:'Receipt could not be loaded.')}finally{setReceiptLoading('')}}
  const issueAdminQuote=async(shipmentId:string,amountNaira:number)=>{const client=supabase;if(!client||!isAdmin){notify('You are not authorized to issue shipment quotes.');return}const {data:{session}}=await client.auth.getSession();if(!session?.access_token){notify('Sign in again to continue.');return}const response=await fetch('/api/admin/quote',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({shipmentId,amountNaira})});const payload=await response.json().catch(()=>({}));if(!response.ok){notify(payload.error||'Quote could not be issued.');return}notify('Approved quote saved for '+payload.trackingCode+'.');await loadAdminQueue();if(authUser)await hydrateUser(authUser)}
- useEffect(()=>{if(!supabase){setAuthReady(true);return}let alive=true;supabase.auth.getSession().then(({data})=>{if(!alive)return;if(data.session?.user)void hydrateUser(data.session.user);setAuthReady(true)});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(!alive)return;if(session?.user){Promise.resolve().then(()=>hydrateUser(session.user))}else{setAuthUser(null);setTransactions([]);setIsAdmin(false);setAdminShipments([]);setAdminPayments([]);setAdminDrivers([]);setDriverOffers([]);setAuthReady(true)}});return()=>{alive=false;subscription.unsubscribe()}},[])
+ useEffect(()=>{
+  if(!supabase){setAuthReady(true);return}
+  let alive=true
+  const restoreSession=async()=>{
+   try{
+    const {data,error}=await supabase.auth.getSession()
+    if(error)throw error
+    if(alive&&data.session?.user)await hydrateUser(data.session.user)
+   }catch{
+    if(alive)notify('We could not restore your session. Please sign in again.')
+   }finally{
+    if(alive)setAuthReady(true)
+   }
+  }
+  void restoreSession()
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+   if(!alive)return
+   if(session?.user){
+    if(event==='SIGNED_IN'||event==='USER_UPDATED')void hydrateUser(session.user)
+   }else if(event==='SIGNED_OUT'){
+    setAuthUser(null);setTransactions([]);setIsAdmin(false);setAdminShipments([]);setAdminPayments([]);setAdminDrivers([]);setDriverOffers([])
+   }
+  })
+  return()=>{alive=false;subscription.unsubscribe()}
+ },[])
  useEffect(()=>{const client=supabase;if(!client||!authReady||paymentCallbackHandled)return;const params=new URLSearchParams(window.location.search);if(params.get('payment')!=='callback')return;const reference=params.get('reference')||'';if(!reference)return;let alive=true;const verify=async()=>{const {data:{session}}=await client.auth.getSession();if(!session?.access_token){notify('Payment returned to Twale. Sign in with the account that created the shipment to verify it.');return}setPaymentCallbackHandled(true);try{const response=await fetch('/api/payments/verify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({reference})});const payload=await response.json().catch(()=>({}));if(!alive)return;notify(payload.message||payload.error||(response.ok?'Payment status refreshed.':'Payment verification needs attention.'));await hydrateUser(session.user);window.history.replaceState({},'',window.location.pathname)}catch{if(alive)notify('Could not verify the payment right now. Open Payments and refresh the transaction status.')}};void verify();return()=>{alive=false}},[authReady,authUser,paymentCallbackHandled])
  useEffect(()=>{localStorage.setItem('twale.role',JSON.stringify(role))},[role])
  useEffect(()=>{if(!authUser)localStorage.setItem('twale.shipments',JSON.stringify(shipments))},[shipments,authUser])
@@ -152,14 +176,14 @@ function App(){
  try{const email=accountForm.email.trim().toLowerCase();
  const {data,error}=await client.auth.signUp({email,password:accountForm.password,options:{data:{full_name:accountForm.name.trim(),account_type:accountForm.role,phone:accountForm.phone.trim()||null,city:accountForm.city||'Lagos',business_name:accountForm.business.trim()||null,business_type:accountForm.businessType||null,pickup_address:accountForm.pickupAddress.trim()||null,service_areas:accountForm.serviceAreas.trim()||null,vehicle_type:accountForm.vehicleType||'Motorcycle',vehicle_registration:accountForm.vehicleRegistration.trim()||'PENDING'},emailRedirectTo:window.location.origin}});
  if(error)throw error;if(!data.user)throw new Error('Your account could not be created. Please try again.');if(Array.isArray(data.user.identities)&&data.user.identities.length===0){setAuthError('An account may already exist with this email. Try signing in instead.');return}
- if(data.session){await hydrateUser(data.user);setActive('Profile');setAuthMessage('Your account is ready. Complete your profile to set up Twale for your work.');notify('Welcome to Twale. Your account has been created.')}
+ if(data.session){setAuthMessage('Your account is ready. Complete your profile to set up Twale for your work.');notify('Welcome to Twale. Your account has been created.')}
  else{setAuthMessage('Your account has been created. Check your email for the confirmation link, then sign in to complete your profile.');setAuthMode('signin')}
  }catch(error){setAuthError(error instanceof Error?error.message:'Could not create your account. Please try again.')}finally{setAuthBusy(false)}}
  const signIn=async(e:React.FormEvent)=>{
  e.preventDefault();const client=supabase;if(!client){setAuthError('Account access is temporarily unavailable. Please try again shortly.');return}
  setAuthBusy(true);setAuthError('');setAuthMessage('');
  try{const {data,error}=await client.auth.signInWithPassword({email:accountForm.email.trim().toLowerCase(),password:accountForm.password});
- if(error)throw error;if(!data.user)throw new Error('We could not verify this account. Please try again.');await hydrateUser(data.user);notify('You are signed in to Twale.')
+ if(error)throw error;if(!data.user)throw new Error('We could not verify this account. Please try again.');notify('You are signed in to Twale.')
  }catch(error){setAuthError(error instanceof Error?error.message:'Could not sign in. Check your details and try again.')}finally{setAuthBusy(false)}}
  const saveProfile=async(next:Profile)=>{if(!authUser||!supabase){setProfile(next);return}const baseUpdate=await supabase.from('profiles').update({full_name:next.name,phone:next.phone||null}).eq('id',authUser.id);if(baseUpdate.error){notify('Profile update failed: '+baseUpdate.error.message);return}if(next.role==='business'){const businessUpdate=await supabase.from('business_profiles').update({business_name:next.business,business_type:next.businessType||null,city:next.city,address:next.pickupAddress||null,service_areas:next.serviceAreas||null}).eq('owner_id',authUser.id);if(businessUpdate.error){notify('Business profile update failed: '+businessUpdate.error.message);return}}else{const driverUpdate=await supabase.from('driver_profiles').update({legal_name:next.name,vehicle_type:next.vehicleType||'Motorcycle',vehicle_registration:next.vehicleRegistration||'PENDING'}).eq('user_id',authUser.id);if(driverUpdate.error){notify('Driver profile update failed: '+driverUpdate.error.message);return}}setProfile(next);notify('Your account profile has been updated.')}
  const signOut=async()=>{if(supabase&&authUser){const {error}=await supabase.auth.signOut();if(error){notify(error.message);return}}setAuthUser(null);setDemoSignedIn(false);localStorage.removeItem('twale.demoSignedIn');setRole('business');setActive('Overview');setProfile({name:'Your profile',email:'',role:'business',business:'',phone:'',city:'Lagos'});setShipments([]);notify('You have signed out securely.')}
