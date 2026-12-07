@@ -61,7 +61,7 @@ function App(){
     {view==='opportunities'&&<OpportunitiesView notify={notify}/>}
     {view==='street'&&<ExploreView kind="street" notify={notify}/>}
     {view==='stories'&&<ExploreView kind="stories" notify={notify}/>}
-    {view==='history'&&<ExploreView kind="history" notify={notify}/>>
+    {view==='history'&&<ExploreView kind="history" notify={notify}/ >}
     {view==='saved'&&<div className="post-list">{posts.filter(p=>p.saved).map(p=><PostCard key={p.id} post={p} onLike={()=>like(p.id)} onSave={()=>save(p.id)} onProfile={()=>setModal('profile')} notify={notify}/>) }{!posts.some(p=>p.saved)&&<Empty title="Your collection starts here" text="Save conversations and ideas you want to come back to." action={()=>nav('home')}/>}</div>}
     {view==='admin'&&<AdminView posts={posts} notify={notify}/>}
    </main>
