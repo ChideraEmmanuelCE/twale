@@ -258,3 +258,57 @@ html,body,#root,.app-shell{background:#f4f7ef!important;color:#173d2b}
 .avatar-button{background:#e8f1e5!important;border-color:#d3e1d0!important;color:#276d43!important}
 .post-avatar{box-shadow:0 0 0 1px #d5e3d2!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#d5a91e!important}
+
+
+/* Radar + People pages: explicit green/yellow treatment for every nested element. */
+.radar-hero,.people-feature{
+  background:linear-gradient(115deg,#e8f2e3 0%,#f8f4df 100%)!important;
+  border:1px solid #dce8d5!important;color:#214b31!important;
+}
+.radar-copy .eyebrow,.people-feature .eyebrow{color:#66816b!important}
+.radar-copy h2,.people-feature h2{color:#173d2b!important}
+.radar-copy p,.people-feature p{color:#607765!important}
+.radar-copy button,.people-feature button{
+  background:linear-gradient(135deg,#f3d96e,#e8bd37)!important;
+  color:#24462e!important;border:1px solid #e4bd43!important;
+}
+.radar-orbit{border-color:#75a77a!important}
+.orbit-two{border-color:#d9b83e!important}
+.radar-center{border-color:#86ad80!important;color:#267447!important;background:#f7faef!important}
+.radar-center span{color:#617966!important}
+.topic-card{
+  background:#fff!important;border:1px solid #dce7d9!important;color:#214b31!important;
+}
+.topic-card:hover{background:#f6faF2!important;border-color:#9dbf98!important}
+.topic-number{color:#b18412!important}
+.topic-card strong{color:#214b31!important}
+.topic-card>span:last-child{color:#6b806f!important}
+.radar-people{
+  background:#fff!important;border:1px solid #dce7d9!important;color:#214b31!important;
+}
+.radar-person{border-bottom-color:#e5eee1!important}
+.radar-person strong{color:#214b31!important}
+.radar-person div span{color:#6b806f!important}
+.signal-score{color:#267447!important}
+.signal-score svg{color:#d0a51d!important}
+.feature-collage img{border-color:#e4efdf!important}
+.people-grid .person-card{
+  background:#fff!important;border-color:#dce7d9!important;color:#214b31!important;
+}
+.person-cover{filter:none}
+.person-info{background:#fff!important;color:#214b31!important}
+.person-info .person-category{color:#267447!important}
+.person-info>strong{color:#214b31!important}
+.person-info>span:not(.person-category),.person-info>small{color:#6b806f!important}
+.person-info button{
+  background:#edf5e9!important;border:1px solid #cfe0c9!important;color:#28633e!important;
+}
+.person-info button:last-child{
+  background:linear-gradient(135deg,#f3d96e,#e8bd37)!important;
+  border-color:#e4bd43!important;color:#24462e!important;
+}
+.person-info button.is-following{
+  background:#e5f0e1!important;color:#205d38!important;border-color:#b8d0b2!important;
+}
+.section-head h2{color:#214b31!important}
+.section-head .muted{color:#6b806f!important}
