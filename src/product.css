@@ -245,3 +245,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .wallet-activity-summary .payment-summary{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.wallet-method-option{transition:none}}
+
+/* Dashboard empty states and account-backed driver earnings */
+.dashboard-first-shipment{gap:10px;padding:34px 20px;text-align:center}
+.dashboard-first-shipment>svg{color:var(--twale-green-dark)}
+.dashboard-first-shipment>span{max-width:320px;line-height:1.6;text-align:center}
+.dashboard-first-shipment .button{margin-top:5px}
+.driver-payout-snapshot{margin-bottom:17px}
+.driver-payout-snapshot .payout-summary-grid{margin-bottom:0}
+@media(max-width:760px){.driver-payout-snapshot{padding:16px}.driver-payout-snapshot .payout-summary-grid{grid-template-columns:1fr 1fr}.driver-payout-snapshot .payout-summary-grid>div:last-child{grid-column:1/-1}}
+@media(max-width:390px){.driver-payout-snapshot .payout-summary-grid{grid-template-columns:1fr}.driver-payout-snapshot .payout-summary-grid>div:last-child{grid-column:auto}}
