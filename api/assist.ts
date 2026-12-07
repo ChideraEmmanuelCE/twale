@@ -91,11 +91,11 @@ function fallback(message: string, role: string, history: AssistMessage[] = []) 
       if (answers.length === 2) break
     }
     const roleTip = role === 'driver'
-      ? '\\n\\nDriver reminder: only act on an offer or shipment that is visible and assigned in your Twale account. Keep customer communication and handovers traceable.'
+      ? '\n\nDriver reminder: only act on an offer or shipment that is visible and assigned in your Twale account. Keep customer communication and handovers traceable.'
       : role === 'operations'
-        ? '\\n\\nOperations reminder: record the reason, owner and next update for each exception. Keep payment and shipment status changes evidence-based.'
-        : '\\n\\nBusiness reminder: keep the tracking reference and recipient details accurate, and use the approved in-app payment flow.'
-    return answers.join('\n\n') + roleTip + '\\n\\nIf this concerns a particular shipment, share its tracking code and the last status you can see. Do not share passwords, OTPs, card details or private identity numbers.'
+        ? '\n\nOperations reminder: record the reason, owner and next update for each exception. Keep payment and shipment status changes evidence-based.'
+        : '\n\nBusiness reminder: keep the tracking reference and recipient details accurate, and use the approved in-app payment flow.'
+    return answers.join('\n\n') + roleTip + '\n\nIf this concerns a particular shipment, share its tracking code and the last status you can see. Do not share passwords, OTPs, card details or private identity numbers.'
   }
 
   if (/\b(hi|hello|help|problem|issue|error|not working|cant|cannot|unable|failed)\b/.test(q)) {
