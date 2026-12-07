@@ -32,13 +32,16 @@ export function sendJson(res: any, status: number, body: Record<string, unknown>
   res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body))
 }
 
-export function safeAppOrigin(req: any): string {
-  const host = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').split(',')[0].trim().toLowerCase()
-  if (host === 'twale.ng' || host === 'www.twale.ng' || host.endsWith('.vercel.app') || host === 'localhost:5173') {
-    const protocol = host.startsWith('localhost:') ? 'http' : 'https'
-    return protocol + '://' + host
+export function safeAppOrigin(_req: any): string {
+  const configured = process.env.TWALE_APP_URL || 'https://twale-showcase-ridea1.vercel.app'
+  try {
+    const url = new URL(configured)
+    const host = url.hostname.toLowerCase()
+    if (url.protocol === 'https:' && (host === 'twale.ng' || host === 'www.twale.ng' || host.endsWith('.vercel.app'))) return url.origin
+  } catch {
+    // Fall through to the known Vercel project alias.
   }
-  return 'https://twale.ng'
+  return 'https://twale-showcase-ridea1.vercel.app'
 }
 
 export async function paystackRequest(path: string, secret: string, init?: RequestInit) {
