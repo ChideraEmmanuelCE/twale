@@ -57,7 +57,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
 .nav-item:hover{background:#edf1e7;color:var(--green-950);transform:translateX(2px)}
 .nav-item.active{background:#e4ecdf;color:var(--green-950);font-weight:750;box-shadow:inset 3px 0 var(--gold-500)}
 .nav-item.active svg{color:var(--green-800)}
-.nav-item small{margin-left:auto;font-size:11px;letter-spacing:.6px;color:#8c6b0b;font-weight:800}
+.nav-item small{margin-left:auto;font-size:12px;letter-spacing:.6px;color:#8c6b0b;font-weight:800}
 .side-divider{height:1px;background:var(--line);margin:22px 0 18px}
 .community-card{margin-top:12px;border:1px solid var(--line);background:#fff;border-radius:15px;padding:15px;box-shadow:var(--shadow-soft)}
 .community-avatars{display:flex;margin-bottom:11px}
@@ -177,7 +177,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
 .radar-orbit{position:absolute;border:1px solid rgba(22,82,57,.25);border-radius:50%;width:360px;height:360px;right:8px;top:-35px;animation:orbit-breathe 8s ease-in-out infinite}
 .orbit-two{width:245px;height:245px;right:65px;top:22px;border-color:rgba(188,139,12,.42);animation-delay:-3s}
 .radar-center{position:absolute;right:150px;top:104px;width:82px;height:82px;border-radius:50%;border:1px solid rgba(22,82,57,.3);display:grid;place-items:center;color:var(--green-800);background:rgba(255,250,240,.5)}
-.radar-center span{font-size:11px;letter-spacing:1px;color:#62766a}
+.radar-center span{font-size:12px;letter-spacing:1px;color:#62766a}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0}
 .section-head h2{font:700 22px Georgia,serif;letter-spacing:-.3px;margin:5px 0 0;color:var(--green-950)}
 .muted{font-size:12px;color:#7b8980}
@@ -384,9 +384,9 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
   .post-body p{font-size:14px;line-height:1.68}
   .post-image{margin:4px 0 10px;max-height:270px}
   .post-image img{max-height:270px}
-  .post-time{font-size:11px}
+  .post-time{font-size:12px}
   .post-author strong{font-size:13px}
-  .post-author span{font-size:11px;max-width:170px}
+  .post-author span{font-size:12px;max-width:170px}
   .post-actions{gap:clamp(12px,4vw,19px)}
   .post-actions button{font-size:12px;gap:5px}
   .post-actions button svg{width:16px;height:16px}
@@ -401,7 +401,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
   .topic-grid,.people-grid,.rooms-grid{gap:10px}
   .topic-card{padding:13px;min-height:126px}
   .topic-card strong{font-size:13px}
-  .topic-card>span:last-child{font-size:11px}
+  .topic-card>span:last-child{font-size:12px}
   .people-feature{padding:18px;min-height:205px}
   .people-feature p{max-width:205px;font-size:13px}
   .feature-collage{width:100px;transform:scale(.72);transform-origin:center right;margin-right:-13px}
@@ -409,22 +409,22 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
   .person-info>strong{font-size:13px}
   .person-info>span:not(.person-category){font-size:12px}
   .person-info>div{gap:6px}
-  .person-info button{padding:8px 9px;font-size:11px}
+  .person-info button{padding:8px 9px;font-size:12px}
   .rooms-intro{padding:19px}
   .rooms-intro h2{font-size:27px}
   .rooms-intro p{font-size:14px}
   .room-info{padding:12px}
-  .room-info>span{font-size:11px}
+  .room-info>span{font-size:12px}
   .room-info h3{font-size:14px}
   .room-info p{font-size:12px}
   .room-membership-line{align-items:flex-start;flex-direction:column;gap:5px}
   .opportunity-card{gap:9px;padding:11px}
   .opportunity-symbol{width:37px;height:37px}
   .opportunity-detail h3{font-size:13px}
-  .opportunity-detail>span{font-size:11px}
+  .opportunity-detail>span{font-size:12px}
   .opportunity-detail p{font-size:12px}
-  .opportunity-deadline span{font-size:11px}
-  .opportunity-deadline button{font-size:11px;padding:7px}
+  .opportunity-deadline span{font-size:12px}
+  .opportunity-deadline button{font-size:12px;padding:7px}
   .opportunity-arrow{padding:2px}
   .admin-stats{grid-template-columns:1fr 1fr}
   .stat-card{padding:12px}
@@ -436,7 +436,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
   .comment-form button{padding:0 10px}
   .comment-form button svg{display:none}
   .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:35;padding:8px 6px;background:rgba(255,250,240,.96);border:1px solid #d8e2d4;border-radius:17px;box-shadow:0 12px 35px rgba(6,60,42,.16);backdrop-filter:blur(18px);width:auto;max-width:calc(100vw - 20px)}
-  .mobile-bottom-nav button{border:0;background:transparent;color:#61766a;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;padding:5px 2px;border-radius:11px;font-size:11px;font-weight:700;white-space:nowrap}
+  .mobile-bottom-nav button{border:0;background:transparent;color:#61766a;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;padding:5px 2px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
   .mobile-bottom-nav button.active{color:var(--green-950);background:#e5eee0}
   .mobile-bottom-nav button svg{width:19px;height:19px}
   .mobile-more-menu{position:fixed;display:grid;right:12px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 78px);z-index:38;width:min(290px,calc(100vw - 24px));padding:8px;background:var(--cream);border:1px solid #d6e2d2;border-radius:15px;box-shadow:0 18px 48px rgba(6,60,42,.2);gap:3px}
@@ -460,7 +460,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
   .page-heading h1{font-size:27px}
   .page-heading p{max-width:230px;font-size:13px}
   .post-actions{gap:9px}
-  .post-actions button{gap:4px;font-size:11px}
+  .post-actions button{gap:4px;font-size:12px}
   .post-actions button svg{width:15px;height:15px}
   .post-author span{max-width:125px}
   .feature-collage{width:75px;opacity:.8}
@@ -530,7 +530,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7p
  .editorial-hero{min-height:245px;padding:22px}
  .editorial-hero h2{font-size:34px}
  .editorial-hero p{font-size:14px;max-width:290px}
- .editorial-stamp{width:68px;height:68px;right:18px;bottom:18px;font-size:10px}
+ .editorial-stamp{width:68px;height:68px;right:18px;bottom:18px;font-size:12px}
  .editorial-grid,.stories-grid,.street-grid{grid-template-columns:1fr}
  .explore-links{grid-template-columns:1fr 1fr}
  .fact-card{padding:15px}
