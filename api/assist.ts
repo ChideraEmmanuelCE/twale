@@ -139,7 +139,7 @@ function fallback(message: string, role: string, history: AssistMessage[] = [], 
   const searchText = correctCommonTypos(rawSearchText)
   const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(message.trim().toLowerCase())
   if (greeting) return `Hello. I'm Twale Assist, running in offline knowledge mode. I can guide you through Twale and general parcel-logistics operations. You're in the ${role} workspace. What would you like to solve?`
-  if (/^(what can i do here|what is this page|how do i use this page|help me with this screen|what should i do next|what is this screen for)\\??$/.test(q) && screenGuidance[screen]) {
+  if (/^(what can i do here|what is this page|how do i use this page|help me with this screen|what should i do next|what is this screen for)\??$/.test(q) && screenGuidance[screen]) {
     const accountNote = signedIn ? ' You are signed in, so account-backed actions shown on this page use your Twale records.' : ' Sign in to use account-backed actions; do not treat demo previews as live bookings or payments.'
     return screenGuidance[screen] + accountNote
   }
