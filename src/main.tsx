@@ -336,36 +336,70 @@ function App(){
 }
 function AuthLoadingScreen(){return <div className="auth-loading-screen"><span className="auth-spinner"/><strong>Preparing your Twale workspace</strong><small>Securely checking your account…</small></div>}
 function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
- return <main className="twale-marketing">
-  <header className="marketing-nav">
+ return <main className="twale-marketing twale-story-site">
+  <header className="marketing-nav story-nav">
    <a className="marketing-brand" href="/" aria-label="Twale home">twale<span>.</span></a>
+   <nav className="story-nav-links" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#twale-assist">Twale Assist</a><a href="#about">About us</a></nav>
    <button className="marketing-nav-cta" onClick={onGetStarted}>Get started <ArrowRight size={15}/></button>
   </header>
-  <section className="marketing-hero">
-   <div className="marketing-copy">
-    <span className="marketing-kicker"><span/> LOGISTICS, WITHOUT THE GUESSWORK</span>
-    <h1>Every delivery.<br/><em>Moving forward.</em></h1>
-    <p>Twale brings your deliveries, drivers and day-to-day logistics into one clear place — so you can spend less time chasing updates and more time moving business forward.</p>
-    <button className="marketing-primary" onClick={onGetStarted}>Get started <ArrowRight size={17}/></button>
-    <div className="marketing-trust"><ShieldCheck size={16}/> One simple place to manage your delivery journey</div>
+
+  <section className="story-hero">
+   <div className="story-hero-image" role="img" aria-label="Small business owner preparing parcels for delivery"/>
+   <div className="story-hero-shade"/>
+   <div className="story-hero-content">
+    <span className="story-eyebrow"><i/> LOGISTICS THAT KEEP YOU MOVING</span>
+    <h1>Good things<br/>are <em>going places.</em></h1>
+    <p>From the first pickup to the final handover, Twale brings your delivery journey into one clearer place. Less chasing. More moving forward.</p>
+    <div className="story-hero-actions"><button className="marketing-primary" onClick={onGetStarted}>Get started <ArrowRight size={17}/></button><a href="#how-it-works" className="story-text-link">See how it works <ArrowRight size={15}/></a></div>
+    <div className="story-hero-caption">A better way to keep every delivery in motion.</div>
    </div>
-   <div className="marketing-visual" aria-hidden="true">
-    <div className="visual-orbit orbit-one"/><div className="visual-orbit orbit-two"/>
-    <div className="visual-card visual-card-main"><div className="visual-card-top"><span>YOUR DELIVERY, IN MOTION</span><PackageCheck size={18}/></div><div className="visual-parcel"><Package size={78} strokeWidth={1.25}/></div><div className="visual-route"><span className="route-dot"/><div><b>Pickup confirmed</b><small>Your delivery journey starts here</small></div></div><div className="visual-route"><span className="route-dot route-dot-gold"/><div><b>On its way</b><small>Keep every step in view</small></div></div></div>
-    <div className="visual-truck"><Truck size={54} strokeWidth={1.35}/><span>Moving with Twale</span></div>
-    <div className="visual-spark spark-a">✳</div><div className="visual-spark spark-b">✦</div>
+   <div className="story-hero-index"><span>01</span><i/> DELIVERY, RECONSIDERED</div>
+  </section>
+
+  <section className="story-intro" id="about">
+   <div className="story-section-tag">01 / A LITTLE ABOUT US</div>
+   <div className="story-intro-copy"><h2>Moving things is easy.<br/><em>Keeping it all together</em><br/>should be, too.</h2><div><p>Twale is a logistics platform built to make the everyday work of sending and managing deliveries feel more organised. It gives businesses and delivery partners a shared place to manage shipment details, follow progress and keep the work moving.</p><p>We believe good logistics should feel clear, dependable and human — not like another thing to figure out.</p><button className="story-inline-link" onClick={onGetStarted}>Discover Twale <ArrowRight size={15}/></button></div></div>
+  </section>
+
+  <section className="story-photo-band">
+   <div className="story-photo-band-image" role="img" aria-label="Delivery vehicle moving through a city street"/>
+   <div className="story-photo-band-copy"><span>BUILT AROUND THE JOURNEY</span><h2>From your doorstep<br/>to their next chapter.</h2><p>Every delivery has people, plans and expectations behind it. Twale helps bring the moving parts into one place, so the journey is easier to follow.</p></div>
+  </section>
+
+  <section className="story-how" id="how-it-works">
+   <div className="story-section-tag">02 / HOW DELIVERY WORKS</div>
+   <div className="story-heading-row"><div><span className="story-overline">A CLEARER JOURNEY, STEP BY STEP</span><h2>Three steps.<br/><em>One smoother journey.</em></h2></div><p>Getting a delivery moving should feel straightforward. Here is how the journey comes together on Twale.</p></div>
+   <div className="story-steps">
+    <article className="story-step"><div className="story-step-image story-step-one" role="img" aria-label="A small business owner packing a parcel"/><div className="story-step-meta"><span>01</span><span>START WITH THE DETAILS</span></div><h3>Create your shipment</h3><p>Add the pickup and delivery information, describe the parcel and review the shipment details before moving ahead.</p></article>
+    <article className="story-step"><div className="story-step-image story-step-two" role="img" aria-label="Packages being organised for dispatch"/><div className="story-step-meta"><span>02</span><span>KEEP THINGS MOVING</span></div><h3>Follow its progress</h3><p>Keep an eye on the shipment status and the milestones recorded as the delivery moves through its workflow.</p></article>
+    <article className="story-step"><div className="story-step-image story-step-three" role="img" aria-label="A parcel being handed to its recipient"/><div className="story-step-meta"><span>03</span><span>BRING IT HOME</span></div><h3>Complete the delivery</h3><p>When the parcel reaches its destination, the delivery workflow can be updated and the handover recorded.</p></article>
    </div>
   </section>
-  <section className="marketing-features">
-   <div className="features-heading"><span>BUILT FOR THE WAY YOU MOVE</span><h2>Logistics, made clearer.</h2><p>Whether you're sending or delivering, Twale helps keep the journey organised.</p></div>
-   <div className="feature-grid">
-    <article className="feature-card"><span className="feature-icon"><Package size={21}/></span><h3>Manage deliveries</h3><p>Create and organise shipments with the details you need, all in one place.</p></article>
-    <article className="feature-card"><span className="feature-icon feature-icon-gold"><MapPin size={21}/></span><h3>Follow each journey</h3><p>See delivery progress and stay informed as orders move through each stage.</p></article>
-    <article className="feature-card"><span className="feature-icon feature-icon-dark"><Truck size={21}/></span><h3>Connect the workflow</h3><p>Bring business and driver workflows together in one straightforward platform.</p></article>
+
+  <section className="story-services" id="services">
+   <div className="story-services-image" role="img" aria-label="Courier delivering a package to a customer"/>
+   <div className="story-services-copy"><span className="story-overline">03 / WHAT YOU CAN DO</span><h2>One place for<br/><em>the moving parts.</em></h2><p>Whether you are sending parcels for your business or handling deliveries on the road, Twale brings the essential workflow together.</p>
+    <div className="story-service-list"><div><b>For businesses</b><p>Create shipments, organise delivery details, review shipment progress and manage your delivery activity.</p></div><div><b>For delivery partners</b><p>Work through assigned delivery tasks, update milestones and keep important delivery information close.</p></div><div><b>For everyone involved</b><p>Follow shipment status and stay better informed as a delivery moves towards its destination.</p></div></div>
+    <button className="story-inline-link" onClick={onGetStarted}>Explore the platform <ArrowRight size={15}/></button>
    </div>
   </section>
-  <section className="marketing-bottom"><div><span>READY WHEN YOU ARE</span><h2>Let's get things moving.</h2></div><button onClick={onGetStarted}>Get started <ArrowRight size={17}/></button></section>
-  <footer className="marketing-footer"><a className="marketing-brand" href="/">twale<span>.</span></a><span>© 2026 Twale. Logistics, made simple.</span></footer>
+
+  <section className="story-assist" id="twale-assist">
+   <div className="story-assist-copy"><span className="story-overline">04 / A HELPFUL HAND ALONG THE WAY</span><h2>Meet <em>Twale Assist.</em></h2><p>Sometimes you just need a little help finding your way around. Twale Assist is the built-in support companion that can help you understand the platform, make sense of delivery workflows and find the next step.</p><p>It is there when you need a clearer answer — without getting in the way of the work.</p><button className="story-assist-cta" onClick={onGetStarted}>Get to know Twale <ArrowRight size={16}/></button></div>
+   <div className="story-assist-visual"><div className="assist-window"><div className="assist-window-top"><span className="assist-window-mark">t.</span><div><b>Twale Assist</b><small>YOUR HELPFUL WORKSPACE COMPANION</small></div><span className="assist-window-dot"/></div><div className="assist-chat"><div className="assist-bubble assist-bubble-ai">Hi there. What would you like a hand with today?</div><div className="assist-bubble assist-bubble-user">How do I get a delivery started?</div><div className="assist-bubble assist-bubble-ai">Start by creating a shipment. Add the pickup and delivery details, then review the information before continuing.</div></div><div className="assist-window-input"><span>Ask Twale Assist...</span><span className="assist-send"><ArrowRight size={14}/></span></div></div><div className="assist-note">A little guidance, right when you need it.</div></div>
+  </section>
+
+  <section className="story-values">
+   <div className="story-section-tag">05 / WHAT MATTERS TO US</div><h2>Good logistics<br/><em>feels different.</em></h2>
+   <div className="story-values-grid"><article><span>01</span><h3>Clarity over confusion</h3><p>Useful information should be easy to find, understand and act on.</p></article><article><span>02</span><h3>People before process</h3><p>Behind every parcel is someone waiting, working or building something.</p></article><article><span>03</span><h3>Progress you can follow</h3><p>Every stage matters. We make room for clearer updates along the way.</p></article></div>
+  </section>
+
+  <section className="story-final-cta"><div className="story-final-image" role="img" aria-label="Delivery van ready for the next journey"/><div className="story-final-overlay"/><div className="story-final-copy"><span>YOUR NEXT DELIVERY STARTS HERE</span><h2>Ready to move<br/><em>things forward?</em></h2><p>Bring your delivery workflow together with Twale.</p><button className="story-final-button" onClick={onGetStarted}>Get started with Twale <ArrowRight size={16}/></button></div></section>
+
+  <footer className="story-footer">
+   <div className="story-footer-main"><div className="story-footer-brand"><a className="marketing-brand" href="/">twale<span>.</span></a><p>Making everyday logistics feel clearer, more connected and easier to move through.</p></div><div className="story-footer-column"><b>EXPLORE</b><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#twale-assist">Twale Assist</a></div><div className="story-footer-column"><b>THE COMPANY</b><a href="#about">About Twale</a><a href="#about">Our approach</a><a href="#services">For businesses & drivers</a></div><div className="story-footer-column"><b>GET STARTED</b><button onClick={onGetStarted}>Create an account <ArrowRight size={13}/></button><button onClick={onGetStarted}>Sign in <ArrowRight size={13}/></button></div></div>
+   <div className="story-footer-bottom"><span>© 2026 Twale. All rights reserved.</span><span>Thoughtful logistics. Every step of the way.</span><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}}>Back to top ↑</a></div>
+  </footer>
  </main>
 }
 function TwaleWelcome({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSignIn:()=>void}){
