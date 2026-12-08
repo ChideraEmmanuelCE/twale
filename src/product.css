@@ -810,3 +810,35 @@ button:disabled{cursor:not-allowed}
 @media(max-width:850px){.story-track{grid-template-columns:1fr 1fr}.story-track-photo{min-height:520px}.story-track-panel{padding:55px 28px}.story-workspace{gap:35px;padding:90px 28px}.story-faq{gap:45px;padding:90px 28px}}
 @media(max-width:620px){.story-track{grid-template-columns:1fr}.story-track-photo{min-height:280px}.story-track-panel{padding:65px 24px 75px}.story-track-panel h2,.story-workspace h2,.story-faq h2{font-size:42px}.story-track-form>div{flex-direction:column}.story-track-form input{min-height:48px}.story-track-form button{min-height:48px}.story-workspace{grid-template-columns:1fr;gap:30px;padding:78px 24px}.story-workspace-art{padding:20px 7px 48px}.story-dash-window{padding:17px 15px}.story-dash-greeting strong{font-size:25px}.story-workspace-note{right:0;bottom:8px}.story-faq{grid-template-columns:1fr;gap:25px;padding:78px 24px 90px}.story-faq-list article>button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.story-track *,.story-workspace *,.story-faq *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Floating capsule navigation — a compact, responsive Dynamic-Island feel */
+.twale-story-site .story-nav{position:sticky;top:12px;z-index:30;width:calc(100% - 48px);max-width:1180px;height:68px;margin:12px auto -80px;padding:0 13px 0 25px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:rgba(250,252,248,.88);box-shadow:0 12px 38px rgba(13,43,33,.13),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;align-items:center}
+.twale-story-site .story-nav .marketing-brand{font-size:29px;letter-spacing:-1.5px;color:#124c3e}
+.twale-story-site .story-nav-links{gap:clamp(13px,2.1vw,28px);margin:0 auto}
+.twale-story-site .story-nav-links a{font-size:11px;color:#52685d;white-space:nowrap}
+.twale-story-site .story-nav-links a:hover{color:#0b765d}
+.twale-story-site .story-nav .marketing-nav-cta{min-height:43px;padding:0 19px;border:0;border-radius:999px;background:#145c4b;color:#fff;font-size:11px;box-shadow:0 5px 14px #145c4b24}
+.twale-story-site .story-nav .marketing-nav-cta:hover{background:#0b493b;transform:translateY(-1px)}
+.story-hero-content{padding-top:145px}
+.welcome-v2-header-note{letter-spacing:1.05px}
+.welcome-v2-route-card{border-radius:14px;transform:rotate(-.5deg)}
+.welcome-route-icon,.welcome-stop-icon{font-size:10px;font-weight:850;letter-spacing:.3px}
+.welcome-route-icon{border-radius:10px}
+.welcome-route-check{display:none}
+.welcome-v2-halo-one{border-style:dashed;opacity:.7}
+.welcome-v2-decoration{display:none}
+.welcome-v2-floating-note{border-radius:8px;animation:none}
+.welcome-note-mark{width:31px;height:31px;display:grid;place-items:center;border-radius:7px;background:#f7edda;color:#9d742f;font-size:9px;font-weight:900;letter-spacing:.5px}
+.welcome-v2-assurance{font-size:10px;letter-spacing:.1px}
+.welcome-v2-benefits{border-radius:10px;box-shadow:none}
+.welcome-benefit-icon{border-radius:7px;font-size:10px;font-weight:900}
+.welcome-v2-copy,.welcome-v2-showcase{animation-duration:.45s}
+.auth-card-compact .auth-illustration-icons{opacity:.16;transform:scale(.82);filter:blur(.15px)}
+.auth-card-compact .auth-card-heading h2{letter-spacing:-.8px}
+.auth-card-compact .auth-card-heading p{line-height:1.75}
+.auth-card-compact .auth-submit{transition:transform .18s ease,box-shadow .18s ease}
+.auth-card-compact .auth-submit:hover{transform:translateY(-1px);box-shadow:0 9px 22px #0d604d20}
+.auth-card-compact .auth-field input:focus,.auth-card-compact .auth-field select:focus{outline:0;border-color:#2b8069;box-shadow:0 0 0 3px #2b806918}
+@media(max-width:850px){.twale-story-site .story-nav{width:calc(100% - 28px);height:62px;padding-left:19px}.twale-story-site .story-nav-links{gap:13px}.twale-story-site .story-nav-links a{font-size:10px}.twale-story-site .story-nav .marketing-nav-cta{min-height:39px;padding:0 14px}.story-hero-content{padding-top:135px}}
+@media(max-width:620px){.twale-story-site .story-nav{top:8px;width:calc(100% - 20px);height:58px;margin:8px auto -66px;padding:0 8px 0 17px;gap:8px}.twale-story-site .story-nav .marketing-brand{font-size:25px}.twale-story-site .story-nav-links{display:none}.twale-story-site .story-nav .marketing-nav-cta{margin-left:auto;min-height:40px;padding:0 16px;font-size:10px}.story-hero-content{padding-top:125px}.welcome-v2-header-note{display:none}.welcome-v2-header{min-height:72px;padding:0 18px}.welcome-v2-route-card{transform:none}.welcome-v2-floating-note{right:0;bottom:20px}.welcome-v2-benefits>div{padding:3px 0}}
