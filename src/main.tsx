@@ -462,8 +462,7 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
 function TwaleWelcome({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSignIn:()=>void}){
  return <main className="twale-landing twale-welcome-v2">
   <header className="welcome-v2-header">
-   <a className="landing-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
-   <nav className="welcome-island-nav" aria-label="Welcome navigation"><a href="#welcome-benefits">Why Twale</a><a href="#welcome-start">Get started</a><button onClick={onSignIn}>Sign in <ArrowRight size={14}/></button></nav>
+   <nav className="welcome-island-nav" aria-label="Welcome navigation"><button className="welcome-nav-create" onClick={onCreateAccount}>Get started <ArrowRight size={14}/></button><button className="welcome-nav-signin" onClick={onSignIn}>Sign in <ArrowRight size={14}/></button></nav>
   </header>
   <section className="welcome-v2-hero" id="welcome-start">
    <div className="welcome-v2-copy">
