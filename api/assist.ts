@@ -1,6 +1,185 @@
-import { sendJson } from '../server/payments'
-import { extendedKnowledge } from '../server/assist-knowledge'
-import { getQuestionVariants, generatedQuestionCount } from '../server/assist-question-bank'
+function sendJson(res: any, status: number, body: Record<string, unknown>) {
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate')
+  res.setHeader('Pragma', 'no-cache')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body))
+}
+// Knowledge is embedded here so the serverless function starts without cross-module imports.
+type QuestionTopic = { anchor: string; topic: string }
+const topics: QuestionTopic[] = [
+  { anchor: "create shipment", topic: "creating and booking a shipment" },
+  { anchor: "quote", topic: "delivery quotes and pricing" },
+  { anchor: "payment", topic: "payments and Paystack checkout" },
+  { anchor: "receipt", topic: "receipts and proof of payment" },
+  { anchor: "tracking", topic: "tracking a shipment" },
+  { anchor: "driver", topic: "driver registration and onboarding" },
+  { anchor: "offer", topic: "delivery offers and acceptance" },
+  { anchor: "pickup", topic: "parcel pickup and collection" },
+  { anchor: "delivered", topic: "delivery completion and proof" },
+  { anchor: "cancel", topic: "cancellations, returns and refunds" },
+  { anchor: "late", topic: "delayed, missing or damaged parcels" },
+  { anchor: "address", topic: "address corrections and recipient details" },
+  { anchor: "account", topic: "account registration and login" },
+  { anchor: "business", topic: "business and merchant workflows" },
+  { anchor: "driver earnings", topic: "driver earnings and payouts" },
+  { anchor: "scam", topic: "fraud prevention and suspicious messages" },
+  { anchor: "driver no show", topic: "missed pickups and driver no-shows" },
+  { anchor: "packaging", topic: "parcel packaging and handling" },
+  { anchor: "prohibited item", topic: "prohibited and restricted items" },
+  { anchor: "traffic", topic: "traffic, weather and road disruptions" },
+  { anchor: "batch", topic: "batch shipments and route planning" },
+  { anchor: "capacity", topic: "vehicle capacity and parcel weight limits" },
+  { anchor: "chargeback", topic: "payment disputes and chargebacks" },
+  { anchor: "customer angry", topic: "handling customer complaints" },
+  { anchor: "internet", topic: "network problems and website access" },
+  { anchor: "business growth", topic: "growing a delivery business" },
+  { anchor: "profit", topic: "delivery margins and unit economics" },
+  { anchor: "driver safety", topic: "driver safety and emergencies" },
+  { anchor: "cash on delivery", topic: "cash-on-delivery procedures" },
+  { anchor: "wrong parcel", topic: "wrong or mixed-up parcels" },
+  { anchor: "recipient unavailable", topic: "unavailable recipients and refused deliveries" },
+  { anchor: "sla", topic: "service levels and delivery time expectations" },
+  { anchor: "support", topic: "contacting Twale support and Operations" },
+  { anchor: "draft", topic: "saved shipment drafts and draft status" },
+  { anchor: "no quote", topic: "quotes that have not arrived" },
+  { anchor: "email confirmation", topic: "email confirmation and account activation" },
+  { anchor: "change role", topic: "changing between sender and driver accounts" },
+  { anchor: "public tracking", topic: "public recipient tracking links" },
+  { anchor: "live gps", topic: "live GPS and location visibility" },
+  { anchor: "dispatch unavailable", topic: "dispatch and driver matching availability" },
+  { anchor: "driver verification pending", topic: "pending driver verification" },
+  { anchor: "offer disappeared", topic: "missing or expired delivery offers" },
+  { anchor: "driver journey", topic: "declaring a driver journey" },
+  { anchor: "refund status", topic: "refund status and payment reversals" },
+  { anchor: "privacy", topic: "privacy and personal information" },
+  { anchor: "demo", topic: "demo mode and sample data" },
+  { anchor: "route estimate wrong", topic: "incorrect route estimates and map results" },
+  { anchor: "multiple parcels", topic: "multiple parcels and bulk dispatch" },
+  { anchor: "website error", topic: "website errors and troubleshooting" }
+]
+
+const templates = [
+  "what is {topic}",
+  "what does {topic} mean",
+  "how does {topic} work",
+  "how do i use {topic}",
+  "how can i start {topic}",
+  "can you explain {topic}",
+  "please explain {topic} to me",
+  "tell me about {topic}",
+  "i need help with {topic}",
+  "i have a problem with {topic}",
+  "what should i know about {topic}",
+  "what are the steps for {topic}",
+  "can you guide me through {topic}",
+  "where can i find {topic}",
+  "who handles {topic}",
+  "who is responsible for {topic}",
+  "when should i use {topic}",
+  "when will {topic} happen",
+  "why is {topic} important",
+  "why is {topic} not working",
+  "what happens during {topic}",
+  "what happens if {topic} fails",
+  "what do i do when {topic} goes wrong",
+  "how can i fix {topic}",
+  "how do i resolve an issue with {topic}",
+  "what information is needed for {topic}",
+  "what documents do i need for {topic}",
+  "can a new user access {topic}",
+  "is {topic} available on Twale",
+  "does Twale support {topic}",
+  "is {topic} active right now",
+  "can you help me understand {topic}",
+  "i am confused about {topic}",
+  "i do not understand {topic}",
+  "give me more details about {topic}",
+  "show me how {topic} works",
+  "what is the correct process for {topic}",
+  "what should a business know about {topic}",
+  "what should a driver know about {topic}",
+  "what should a sender do about {topic}"
+] as const
+
+/** 48 core Twale knowledge topics × 40 natural-language phrasings = 1,920 searchable question variants. */
+const generatedQuestionCount = topics.length * templates.length
+
+function getQuestionVariants(anchor: string): string[] {
+  const topic = topics.find(item => item.anchor === anchor)?.topic
+  if (!topic) return []
+  return templates.map(template => template.replace('{topic}', topic))
+}
+
+const questionBankTopics = topics
+
+
+const extendedKnowledge = [
+  { keys: ['what is twale','what is twally','what does twale mean','meaning of twale','twale meaning','about twale','what is this service','what is this platform','explain twale','what do you people do'], answer: 'Twale is a Nigerian parcel-delivery platform built around route matching. It connects people and businesses that need to send packages with verified delivery partners who are already travelling in a suitable direction. The idea is to make better use of trips already being made, rather than relying only on a driver making a separate journey. “Twale” is a Yoruba greeting of respect or acknowledgement. The name reflects respect for the people who trust the service with their parcels and the people who move them.' },
+  { keys: ['how does twale work','how it works','how do i use twale','how can i send a parcel','how to send package','steps to send parcel','how do deliveries happen'], answer: 'The intended customer journey is: create an account, enter pickup and delivery details, describe the parcel, review the delivery price, confirm the booking, and follow its progress. Twale then matches an eligible shipment with a verified driver travelling a compatible route. The driver collects the parcel, completes the journey and records delivery confirmation. In this current showcase build, authenticated businesses can save shipment drafts; operational matching, public recipient tracking and automated driver settlement are not yet confirmed as live. Do not promise a feature simply because it appears in the wider product description.' },
+  { keys: ['why is it called twale','yoruba word twale','is twale a yoruba word','twale in yoruba','what does the name mean'], answer: 'Twale is a Yoruba expression used as a respectful greeting or acknowledgement. The brand uses the name to communicate respect for senders, recipients and especially the delivery partners who make each journey possible.' },
+  { keys: ['is twale a courier','is twale logistics company','is twale a delivery app','is twale a marketplace','what kind of company is twale'], answer: 'Twale is a technology-enabled parcel-delivery and logistics platform. Its model connects parcel demand with delivery capacity, especially drivers already travelling along compatible routes. It is designed for local and intercity parcel movement in Nigeria. Exact services, coverage and availability depend on the active operating rollout.' },
+  { keys: ['who can use twale','who is twale for','target users','who are the customers','can individuals use twale'], answer: 'Twale is designed for businesses and people who need to send parcels, and for drivers who want to earn by carrying suitable packages along journeys they already plan to make. Businesses can use it for customer orders; individual senders can use parcel delivery where that service is enabled; drivers can apply to join the delivery network after verification.' },
+  { keys: ['business account','merchant account','seller account','online seller','instagram seller','whatsapp seller','small business'], answer: 'A business account is intended for merchants, online sellers, shops and other organisations that send customer orders. It keeps shipment activity associated with the business profile and helps the sender manage bookings. In this showcase, the authenticated business flow supports saving shipment drafts and viewing account-linked shipments.' },
+  { keys: ['driver account','delivery partner account','become delivery partner','join as driver','work with twale','earn with twale'], answer: 'A driver account is for a person who wants to carry eligible parcels on suitable journeys. The intended process includes registration, identity and liveness checks, vehicle information and other verification requirements. Only drivers approved through the authorised verification process should receive live delivery work. A demo checklist or submitted profile is not proof that a driver has been verified.' },
+  { keys: ['recipient account','receiver account','do recipients need account','customer tracking link','collection code'], answer: 'A recipient is the person receiving a parcel. The wider Twale product description refers to recipient tracking and a collection code, but public recipient tracking and collection-code verification are not confirmed as enabled in this current showcase build. A sender should share only the tracking information made available by the active service.' },
+  { keys: ['route matching','how matching works','matched with driver','how driver is selected','matching algorithm','same direction','already going there'], answer: 'Twale’s core idea is route matching: compare a parcel’s pickup and destination with a driver’s declared or planned journey, then consider whether the parcel fits the route, timing, vehicle capacity and service requirements. A route match is not automatic permission to assign a driver; eligibility, verification and Operations controls still matter.' },
+  { keys: ['why use twale','benefits of twale','advantage','what makes twale different','why not normal dispatch','difference from dispatch'], answer: 'Twale’s differentiator is making use of journeys drivers are already taking. This can create more efficient route utilisation and give drivers another way to earn from available vehicle capacity. The product also emphasises verified delivery partners, shipment visibility, proof of handover and privacy-conscious sharing of customer details. Availability of each feature depends on the live rollout.' },
+  { keys: ['interstate delivery','send to another state','lagos to ibadan','abuja delivery','benin delivery','between cities','long distance parcel'], answer: 'Twale is designed to support compatible intercity journeys as well as local delivery. Its published app descriptions mention Lagos, Abuja and Ibadan, with interstate corridors between them. Always check the active service area and quote for the exact pickup and destination before promising that a route is available.' },
+  { keys: ['where does twale operate','service area','coverage area','available states','which cities','do you deliver to kano','do you deliver to port harcourt'], answer: 'The published Twale app descriptions identify Lagos, Abuja and Ibadan, with interstate corridors between them and more locations planned. Do not assume every Nigerian state, city or neighbourhood is currently served. Confirm the exact route through the active booking flow or official Twale support.' },
+  { keys: ['how much does twale cost','delivery price','delivery charges','fixed price','price before booking','how is price calculated'], answer: 'The product description says customers should see a price before confirming and should not need to haggle with a driver. In this showcase build, a route estimate is indicative only; an authorised Operations user must issue the approved quote before payment. Do not invent a price or promise a rate without a quote for the actual route and parcel.' },
+  { keys: ['is price negotiable','can driver change price','driver asking extra money','extra charge','haggling','negotiate fare'], answer: 'The intended Twale experience is a price agreed before the driver accepts the delivery, not an informal negotiation at pickup. If a driver asks for an unapproved extra payment, do not pay cash or transfer to a personal account. Keep the shipment reference and report the request to official Operations/support.' },
+  { keys: ['when do i pay','pay before delivery','pay on delivery','money held','escrow','when driver gets paid','driver paid after delivery'], answer: 'Twale’s published product description presents a pay-on-delivery model in which customer funds are held until delivery is confirmed and the driver is paid after confirmation. Important: the current showcase implementation does not yet prove a complete escrow or automatic driver-payout workflow. It has a Paystack initialisation and verification flow that requires production server credentials and end-to-end testing. Never tell a customer that escrow or automatic payout is active unless Operations confirms it is enabled.' },
+  { keys: ['is my money safe','payment protection','secure payment','escrow account','refund guarantee'], answer: 'Use only the official in-app payment flow when it is available. The wider Twale product describes payment protection linked to delivery confirmation, but the current showcase has not verified a complete escrow and payout system in production. A payment status should be treated as confirmed only after the payment provider and Twale backend verify it. Never share card PINs, OTPs or passwords.' },
+  { keys: ['what can i send','items allowed','parcel types','documents','clothes','electronics','food delivery'], answer: 'The service is intended for permitted parcels and business orders. Before booking, describe the item honestly, including its size, weight, fragility and any special handling needs. Acceptance depends on applicable law, carrier rules, packaging and the active service policy. Do not assume food, liquids, batteries, valuables or regulated goods are accepted without checking first.' },
+  { keys: ['what cannot i send','prohibited goods','restricted items','dangerous package','illegal package','hazardous item'], answer: 'Do not send illegal, dangerous or restricted goods, including explosives, flammable or toxic substances, weapons or other items prohibited by law or carrier policy. If an item may be hazardous or regulated, do not conceal its contents or hand it to a driver. Ask official support to confirm the current restricted-items policy.' },
+  { keys: ['how to package parcel','packaging tips','fragile parcel','protect package','label parcel','do i need waybill'], answer: 'Use a strong outer package suited to the item, cushioning to prevent movement, sealed containment for permitted liquids, and clear handling information where appropriate. Make sure the parcel is closed securely and can be handled safely. The published product description highlights a low-paperwork experience, but follow the exact instructions shown in the active booking and pickup flow.' },
+  { keys: ['tracking number','tracking code','waybill','shipment reference','where find tracking id'], answer: 'A tracking reference is the identifier associated with a shipment. Keep it after creating a booking and use it when contacting support. In the current showcase, authenticated users can see shipment records and recorded events. Public recipient tracking and continuous GPS visibility are not confirmed as enabled.' },
+  { keys: ['does twale have live tracking','track driver live','real time gps','where is driver now','live location'], answer: 'Do not confuse shipment milestones with live GPS. The current showcase records shipment events and does not provide confirmed continuous GPS tracking to customers. The wider product description discusses shipment visibility and privacy-protected location handling, but only describe live location as available if the active app explicitly provides it.' },
+  { keys: ['proof of delivery','pod','delivery confirmation','how know delivered','recipient received parcel'], answer: 'Proof of delivery is evidence that a parcel reached the intended recipient or an authorised receiver. It may include a recorded delivery event and other confirmation methods enabled by the live workflow. Never mark a parcel delivered before handover, and never fabricate a photo, signature, code or recipient confirmation.' },
+  { keys: ['driver privacy','customer privacy','does driver see my number','does driver see business name','personal details hidden','data privacy'], answer: 'Twale’s published product description says sender and recipient personal details should be protected from drivers, with drivers receiving only the information needed to complete the job. The current database design also restricts shipment contact details to authorised parties. Do not share another person’s phone number, address or identity information unnecessarily.' },
+  { keys: ['driver requirements','requirements to drive','nin bvn liveness','guarantor','vehicle verification','how drivers verified'], answer: 'The published driver description lists identity verification including NIN, BVN, a liveness check, vehicle details and a guarantor. These checks are intended to protect senders, recipients and drivers. Do not send identity documents or bank details to Twale Assist chat. Submit sensitive information only through an official, secure verification process when it is available.' },
+  { keys: ['driver earnings','how drivers earn','make money driving','earn on my route','empty boot','extra income'], answer: 'Twale’s driver proposition is to let drivers earn by carrying suitable parcels on journeys they are already making. A driver declares or shares a journey, sees eligible packages that fit, accepts only what is suitable and completes the delivery under the service rules. Actual earnings, rates and payout timing depend on the active driver agreement and enabled payout system.' },
+  { keys: ['declare journey','add journey','driver route','trip schedule','available capacity','vehicle capacity'], answer: 'A journey declaration tells the platform where a driver intends to travel, when they plan to go and what capacity may be available. It helps identify possible route matches; it does not guarantee a parcel offer or authorise collection. The current showcase has driver journey concepts, but do not promise full live route-matching unless it is visibly enabled.' },
+  { keys: ['can driver choose parcel','accept package','reject delivery','choose own route','driver schedule'], answer: 'The driver proposition is that drivers can accept parcels that fit their route, schedule, vehicle and capacity. A driver should never accept an unsafe or unsuitable parcel, overload a vehicle or collect a shipment that is not formally assigned in the active account.' },
+  { keys: ['what happens if delivery fails','recipient not home','customer unavailable','delivery refused','failed delivery process'], answer: 'If delivery cannot be completed, keep the shipment status accurate, record the reason and contact Operations for instructions. Do not leave a parcel unattended or with an unauthorised person. A reattempt, return or other resolution depends on the active policy and shipment status; do not promise a refund or extra fee without confirmation.' },
+  { keys: ['lost parcel','parcel missing','parcel damaged','who is responsible','compensation claim','insurance claim'], answer: 'Report a missing or damaged parcel promptly with the tracking reference, last recorded event, timestamps, package description and photos of damage or packaging where available. Preserve messages and handover details. Operations must investigate custody and applicable terms before confirming responsibility, insurance coverage or compensation.' },
+  { keys: ['cancel booking','cancel delivery','change destination','change pickup address','edit booking','reschedule delivery'], answer: 'Contact official Operations/support as soon as possible and provide the tracking reference. Whether a booking can be changed or cancelled depends on its current status, payment state and applicable policy. Do not assume a shipment can be edited after payment, driver matching or pickup has started.' },
+  { keys: ['business bulk shipments','many orders','multiple packages','bulk delivery','ecommerce integration','api integration'], answer: 'Businesses with recurring orders should keep recipient details, pickup locations, parcel descriptions and dispatch windows consistent. The product is intended to support merchant delivery workflows, but do not promise a public API, bulk import, Shopify integration or automated order sync unless the feature is explicitly available in the active Twale product.' },
+  { keys: ['does twale work outside nigeria','international delivery','send abroad','cross border','international shipping'], answer: 'The published Twale descriptions focus on Nigerian local and intercity parcel delivery. International shipping, customs clearance and cross-border fulfilment are not confirmed as available services. Ask official support before accepting an international shipment.' },
+  { keys: ['does twale have an app','android app','iphone app','download twale','play store','mobile application'], answer: 'Twale has published Android apps for customers and drivers on Google Play. Availability of iOS apps, app-store versions and supported devices should be checked through the official Twale channels. The website showcase is a separate web experience and may not yet expose every feature described in the mobile-app listing.' },
+  { keys: ['is twale available now','is service live','can i book now','why no driver','not available in my area'], answer: 'Availability depends on the current operating area, eligible route, driver capacity and rollout status. The showcase build is still being developed and some screens demonstrate planned workflows rather than a fully operational dispatch network. Check the live booking interface or official support before promising a pickup or delivery.' },
+  { keys: ['demo mode','demo account','sample shipment','fake shipment','test data','is this real data'], answer: 'Some areas of the showcase use illustrative demo data, while authenticated business accounts can save real account-linked shipment drafts in Supabase. A demo card, sample driver, sample earnings figure or simulated milestone is not a real delivery, payment or driver assignment. Check the record label and source before relying on it.' },
+  { keys: ['sign up','create account','register account','forgot password','login problem','cannot sign in'], answer: 'Choose the correct account type during registration: Business for sending parcels or Driver for applying to deliver. Use an email address you can access and a strong password. If email confirmation is enabled, confirm your address before signing in. Account type is protected after onboarding; contact support if you selected the wrong type.' },
+  { keys: ['why business account','why choose role','account types','business vs driver','which account should i choose'], answer: 'Choose Business if you are a person or organisation sending parcels. Choose Driver if you want to apply to carry parcels and earn from eligible journeys. These workspaces have different permissions and onboarding steps; they are not interchangeable profile themes.' },
+  { keys: ['operations team','who approves quote','who assigns driver','admin role','human support','talk to operations'], answer: 'Twale Operations is the human operational team responsible for reviewing exceptions and, in the current showcase workflow, issuing approved shipment quotes and managing authorised operational actions. Twale Assist explains processes but does not approve quotes, assign drivers, change shipment statuses, issue refunds or move money.' },
+  { keys: ['does twale assist book parcel','can assistant make payment','can you track my parcel','can assist contact driver','can ai change shipment'], answer: 'Twale Assist is an information and guidance assistant. It can explain the product, answer common questions and suggest safe next steps. It does not itself create bookings, approve quotes, process payments, assign drivers, contact a courier or change a shipment. Use the relevant authenticated product screen or contact Operations for account-specific action.' },
+  { keys: ['twale assist','what is assist','how assistant works','is this a human','are you ai','does assist learn'], answer: 'Twale Assist is a built-in product help assistant running in knowledge mode. It uses a curated Twale knowledge base, phrase matching, conversation context and local typo-tolerant matching. It does not require an OpenAI key, does not browse the web, and does not train itself from private customer chats. If it cannot confidently identify a question, it should ask for clarification rather than invent an answer.' },
+  { keys: ['what if assistant wrong','wrong answer','report incorrect information','feedback assist','not understand question'], answer: 'If an answer seems wrong or does not match the screen you see, treat the live app and official Operations guidance as authoritative. Tell us the exact question and the answer that seemed incorrect, without sharing passwords, OTPs or private customer data. Twale Assist should not guess live account status or make policy promises.' },
+  { keys: ['network problem','app offline','poor internet','low data','dead zone','sync later'], answer: 'The published driver description highlights low data use and a delivery trail designed to cope with weak network coverage and sync when signal returns. Do not assume every offline action is supported in this showcase web build. If a form or payment result is unclear, reconnect and check the shipment or transaction status before submitting again.' },
+  { keys: ['contact twale','phone number','email address','support contact','complain to twale'], answer: 'For account-specific, payment or delivery issues, use the official contact details published on Twale’s website or app listing. Include the tracking reference and a concise description. Do not send passwords, OTPs, card PINs, CVVs, BVN or NIN through this chat. If you are unsure whether a contact is official, verify it on the Twale website first.' },
+  { keys: ['why verified drivers','trust and safety','is driver safe','stranger carrying parcel','driver identity'], answer: 'Driver verification is intended to reduce risk and build trust. Twale’s published driver description lists identity checks, liveness, vehicle details and a guarantor. Verification does not eliminate every risk, so keep bookings and handovers inside the official workflow and report suspicious conduct promptly.' },
+  { keys: ['can i send fragile item','valuable item','expensive goods','cash parcel','jewellery'], answer: 'Fragile, high-value or sensitive items may require special handling, insurance or may be excluded by policy. Do not assume they are accepted. Describe the item accurately and ask Operations to confirm acceptance, packaging requirements, declared-value rules and any applicable coverage before booking.' },
+  { keys: ['delivery time','how long delivery takes','same day','express delivery','eta estimate','when arrive'], answer: 'Delivery time depends on route, departure schedule, traffic, weather, pickup readiness, driver availability and recipient availability. Twale’s route-based model can use a driver already travelling in the right direction, but that does not create a guaranteed arrival time. Use only the ETA shown or confirmed by Operations.' },
+  { keys: ['driver sees recipient','customer phone hidden','anonymous delivery','data sharing with driver'], answer: 'The published product description says drivers should not see the sender’s or recipient’s personal names, business identity or phone numbers; they receive only the information needed to complete the job. The current data model also restricts shipment contacts. Never expose private details in screenshots or public messages.' },
+  { keys: ['how is twale different from bus park','bus park delivery','traditional courier','dispatch rider comparison'], answer: 'Twale’s route-matching model aims to connect parcels with verified drivers already travelling toward the destination, including intercity routes. This differs from simply handing a package to an unknown person at a bus park or booking a dedicated dispatch trip. Actual route coverage and safeguards depend on the enabled operating network.' },
+  { keys: ['can i trust twale','is twale legitimate','is my parcel secure','how protect parcels'], answer: 'Twale’s product design emphasises verified drivers, controlled access to customer details, shipment records and delivery confirmation. As with any delivery service, use the official booking and payment flow, keep your reference, package items securely and report unusual requests. Do not rely on an unverified personal account or unofficial payment link.' },
+  { keys: ['what should i do first','first time user','new to twale','getting started','where begin'], answer: 'If you are sending a parcel, start by creating a Business account, completing your business/contact details and opening New shipment. Enter accurate pickup, destination, recipient and package details, then save the booking and wait for the approved quote. If you want to deliver parcels, register with a Driver account and complete the official verification steps.' },
+  { keys: ['what is a shipment draft','draft meaning','quote pending meaning','awaiting payment meaning','ready for matching meaning'], answer: 'Draft means the shipment details have been saved but the booking is not yet fully quoted or dispatched. Quote pending means Operations has not yet issued the approved price. Awaiting payment means an approved quote is waiting for payment confirmation. Ready for matching means the payment workflow has moved the shipment to the stage where eligible driver matching can be considered; it does not by itself mean a driver has accepted it.' },
+  { keys: ['assigned status meaning','picked up meaning','in transit meaning','delivered status','delivery failed status','cancelled status'], answer: 'Assigned means a driver has been formally linked to the shipment. Picked up means custody has been recorded as collected. In transit means the parcel is recorded as moving toward its destination. Delivered should only be used after successful handover and required confirmation. Delivery failed means an attempt could not be completed. Cancelled means the shipment has been cancelled through an authorised process. A status is only as reliable as its recorded event.' },
+  { keys: ['can i use twale for my shop','online store delivery','instagram business deliveries','whatsapp orders'], answer: 'Twale is designed with online merchants and small businesses in mind. A seller can use a business workflow to organise parcel bookings and provide delivery visibility to customers where those features are enabled. Keep your own order reference linked to the Twale shipment reference so customer enquiries can be resolved quickly.' },
+  { keys: ['what information do i need to book','details needed','pickup details','recipient details','parcel information'], answer: 'Prepare the pickup address and useful landmark, destination address and landmark, recipient contact details, parcel category, approximate weight and any handling notes. Use accurate phone numbers and confirm the recipient can receive the parcel. Only provide personal information in the secure booking flow, not in a public support conversation.' },
+  { keys: ['what is route optimisation','route efficiency','why driver already going','reduce empty trips'], answer: 'Route optimisation means choosing or grouping journeys to reduce unnecessary distance, backtracking and unused vehicle capacity while respecting delivery windows, safety and parcel fit. Twale’s central concept is to match parcels to existing compatible journeys, potentially reducing empty running and making better use of available transport capacity.' },
+  { keys: ['what if driver asks otp','collection code safety','share verification code','one time password driver'], answer: 'Never share your account login OTP, password, card PIN or banking verification code with a driver or someone claiming to be support. A delivery collection code, if the official app explicitly issues one, is different from your account or banking OTP; use it only at the intended handover step in the official app.' },
+  { keys: ['can twale deliver documents','documents delivery','business documents','envelopes'], answer: 'Documents may fit the general parcel-delivery use case, but acceptance depends on the active service rules, packaging and route availability. Do not send original identity, legal or financial documents without confirming the service terms and appropriate handling requirements.' },
+  { keys: ['what happens after booking','after i save shipment','next step after draft','what next after quote'], answer: 'After saving a shipment draft, check that a tracking reference is shown. The next step in the showcase is for authorised Operations to review the details and issue a quote. Once the approved quote is available, the payer can use the official Pay now flow. Do not arrange collection until the shipment has been formally approved and assigned through the live workflow.' },
+  { keys: ['why do you need recipient phone','why provide address','why parcel weight','why package description'], answer: 'Accurate destination, contact and package information helps assess route suitability, delivery feasibility, vehicle capacity, handling needs and recipient availability. Provide only what is required and keep it accurate. Do not put sensitive personal details in free-text notes unless the secure booking form specifically requests them.' },
+  { keys: ['what if recipient changes number','recipient wrong number','wrong phone number','cannot reach receiver'], answer: 'If the recipient contact is incorrect or unavailable, contact Operations before dispatch or handover. Do not expose the number publicly or ask a driver to improvise with unrelated contacts. The team should confirm the correct authorised recipient details and update the shipment only through the permitted workflow.' },
+  { keys: ['can i send parcel without account','guest booking','book as guest','no registration'], answer: 'The current showcase shipment workflow requires an authenticated Business account to save a shipment to the account. Guest booking is not confirmed as enabled. Create an account and use the appropriate role to continue.' },
+  { keys: ['how do i know driver verified','verified badge','driver status verified','driver pending approval'], answer: 'A driver is eligible for live offers only after the authorised verification process marks the account Verified. A profile being complete or a checklist being submitted is not the same as approval. If the status is pending or under review, wait for Operations and do not attempt to collect a parcel.' },
+  { keys: ['what if my payment is deducted','money deducted but pending','paid twice','payment failed but debited'], answer: 'Do not immediately pay again. Keep the Paystack transaction reference, note the amount and time, then check the shipment payment status. Contact Operations for reconciliation if the status remains pending or the checkout result is unclear. A bank debit notification alone does not prove that Twale has verified the payment.' },
+  { keys: ['do drivers see what is inside','parcel contents privacy','open parcel','driver inspect package'], answer: 'Do not assume drivers are authorised to open private packages. The sender must describe the parcel accurately and comply with safety and restricted-item rules. If an inspection is required by policy or law, it should follow the authorised procedure and respect privacy and safety requirements.' },
+]
+
 
 type AssistMessage = { role: 'user' | 'assistant'; content: string }
 const windows = new Map<string, { start: number; count: number }>()
@@ -115,7 +294,23 @@ function correctCommonTypos(value: string) {
     return candidates.length === 1 ? candidates[0] : word
   }).join(' ')
 }
-function fallback(message: string, role: string, history: AssistMessage[] = []) {
+const screenGuidance: Record<string, string> = {
+  Overview: 'This overview shows account-backed shipment or driver activity. New accounts start at zero; the figures are not sample transactions. Businesses can choose New shipment to create a draft. Drivers should complete verification before expecting live offers.',
+  Shipments: 'Use New shipment to enter recipient, pickup, delivery and package details. Save creates a draft. Route distance and fee previews are indicative; Twale Operations must issue the approved quote before the shipment can be paid and matched.',
+  Tracking: 'Enter the shipment tracking reference to view recorded milestones. The timeline shows the latest event recorded by Twale; it is not continuous GPS or a live driver map.',
+  Payments: 'The wallet balance and funding-method selector are demo previews and do not move money. A real shipment payment is available only after Operations issues an approved quote, using the Pay now checkout. Never enter a PIN, OTP or CVV in chat.',
+  Drivers: 'This business page shows driver information only after a verified partner is matched to a shipment. Operations controls dispatch and only verified drivers can receive live offers.',
+  'Driver overview': 'This overview shows your active and completed assignments, eligible offers and payout records. Only recorded Operations payouts count as earnings. Complete verification to become eligible for offers.',
+  'Delivery offers': 'Verified drivers can review offers sent by Twale Operations. Check the route, package weight and details before accepting. An accepted offer must appear in My deliveries before pickup.',
+  'My deliveries': 'Record pickup and in-transit milestones in order. To complete a delivery, use Confirm delivery, enter the receiver name and submit a private proof photo. Do not mark a parcel delivered before handover.',
+  Earnings: 'This page shows payout records created by Twale Operations. Paid and pending totals are based on the ledger; Twale does not automatically transfer money from this screen.',
+  Verification: 'Submit the required identity, vehicle and driver-licence documents through the secure upload form. Operations reviews the documents. Uploading them does not automatically verify your account.',
+  Operations: 'Authorized Operations users can review shipment drafts, issue approved quotes, reconcile provider payments, send offers to verified drivers, review verification documents and record payouts. Recording a payout does not itself transfer money.',
+  Profile: 'Use this page to complete your business or driver details. Profile completion is separate from driver identity verification, which must be reviewed by Operations.',
+  Settings: 'Use Settings to reach your profile and account security options. Product integrations and feature availability are shown according to the current Twale rollout.'
+}
+
+function fallback(message: string, role: string, history: AssistMessage[] = [], screen = 'Overview', signedIn = false) {
   const q = normalize(message)
   const previousUser = [...history].reverse().find(item => item.role === 'user')?.content || ''
   const followUp = /^(and|then|what next|how so|why|it still|that did not|same issue|what if|can i|should i)\b/.test(q)
@@ -123,6 +318,10 @@ function fallback(message: string, role: string, history: AssistMessage[] = []) 
   const searchText = correctCommonTypos(rawSearchText)
   const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(message.trim().toLowerCase())
   if (greeting) return `Hello. I'm Twale Assist, running in offline knowledge mode. I can guide you through Twale and general parcel-logistics operations. You're in the ${role} workspace. What would you like to solve?`
+  if (/^(what can i do here|what is this page|how do i use this page|help me with this screen|what should i do next|what is this screen for)\??$/.test(q) && screenGuidance[screen]) {
+    const accountNote = signedIn ? ' You are signed in, so account-backed actions shown on this page use your Twale records.' : ' Sign in to use account-backed actions; do not treat demo previews as live bookings or payments.'
+    return screenGuidance[screen] + accountNote
+  }
 
   const ranked = knowledge.map(item => {
     let score = 0
@@ -173,6 +372,9 @@ export default async function handler(req: any, res: any) {
   const history: AssistMessage[] = Array.isArray(req.body?.history) ? req.body.history.slice(-8).filter((m: any) => ['user', 'assistant'].includes(m?.role) && typeof m?.content === 'string').map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) })) : []
   if (!message || message.length > 2000) return sendJson(res, 400, { error: 'Enter a message of up to 2,000 characters.' })
 
-  return sendJson(res, 200, { answer: fallback(message, role, history), mode: 'knowledge', questionCoverage: generatedQuestionCount })
+  const screen = ['Overview','Shipments','Tracking','Payments','Drivers','Driver overview','Delivery offers','My deliveries','Earnings','Verification','Operations','Profile','Settings'].includes(String(req.body?.screen)) ? String(req.body.screen) : 'Overview'
+  const contextScreen = screen === 'Overview' && role === 'driver' ? 'Driver overview' : screen
+  const signedIn = req.body?.signedIn === true
+  return sendJson(res, 200, { answer: fallback(message, role, history, contextScreen, signedIn), mode: 'knowledge', questionCoverage: generatedQuestionCount })
 
 }

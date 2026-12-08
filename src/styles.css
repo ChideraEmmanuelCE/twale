@@ -893,3 +893,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Mobile drawer must sit above the workspace header and every page layer. */
+@media(max-width:760px){
+  .sidebar{position:fixed;inset:0 auto 0 0;height:100dvh;max-height:100dvh;z-index:1200;overflow-y:auto;overscroll-behavior:contain}
+  .sidebar.sidebar-open{z-index:1200}
+  .mobile-scrim{position:fixed;inset:0;z-index:1100}
+  .main-area,.topbar{position:relative;z-index:1}
+}

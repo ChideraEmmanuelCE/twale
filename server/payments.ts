@@ -37,11 +37,14 @@ export async function authenticateRequest(req: any): Promise<{ admin: SupabaseCl
 }
 
 export function sendJson(res: any, status: number, body: Record<string, unknown>) {
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate')
+  res.setHeader('Pragma', 'no-cache')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
   res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body))
 }
 
 export function safeAppOrigin(_req: any): string {
-  const configured = process.env.TWALE_APP_URL || 'https://twale-showcase-ridea1.vercel.app'
+  const configured = process.env.TWALE_APP_URL || 'https://twale-theta.vercel.app'
   try {
     const url = new URL(configured)
     const host = url.hostname.toLowerCase()
@@ -49,7 +52,7 @@ export function safeAppOrigin(_req: any): string {
   } catch {
     // Fall through to the known Vercel project alias.
   }
-  return 'https://twale-showcase-ridea1.vercel.app'
+  return 'https://twale-theta.vercel.app'
 }
 
 export async function paystackRequest(path: string, secret: string, init?: RequestInit) {

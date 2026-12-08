@@ -6,8 +6,8 @@ export default async function handler(req: any, res: any) {
   try {
     const { admin } = await authenticateTwaleAdmin(req)
     const { data, error } = await admin.from('shipments')
-      .select('id,tracking_code,sender_id,package_category,package_description,weight_kg,origin_city,destination_city,quote_amount_minor,estimate_amount_minor,route_distance_m,route_duration_s,status,created_at,shipment_addresses(pickup_address,delivery_address)')
-      .in('status', ['draft', 'quoted', 'awaiting_payment', 'ready_for_matching'])
+      .select('id,tracking_code,sender_id,assigned_driver_id,package_category,package_description,weight_kg,origin_city,destination_city,quote_amount_minor,estimate_amount_minor,route_distance_m,route_duration_s,status,created_at,shipment_addresses(pickup_address,delivery_address)')
+      .in('status', ['draft', 'quoted', 'awaiting_payment', 'ready_for_matching', 'delivered'])
       .order('created_at', { ascending: false })
       .limit(100)
     if (error) throw error
