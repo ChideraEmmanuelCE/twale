@@ -336,10 +336,38 @@ function App(){
 }
 function AuthLoadingScreen(){return <div className="auth-loading-screen"><span className="auth-spinner"/><strong>Preparing your Twale workspace</strong><small>Securely checking your account…</small></div>}
 function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
- return <main className="twale-marketing twale-story-site">
+ const [trackingCode,setTrackingCode]=useState('')
+ const [trackingBusy,setTrackingBusy]=useState(false)
+ const [trackingResult,setTrackingResult]=useState<any>(null)
+ const [trackingError,setTrackingError]=useState('')
+ const [faqOpen,setFaqOpen]=useState<number|null>(0)
+ const lookupShipment=async()=>{
+  const code=trackingCode.trim().toUpperCase()
+  setTrackingError('')
+  setTrackingResult(null)
+  if(!code){setTrackingError('Enter your tracking reference to continue.');return}
+  setTrackingBusy(true)
+  try{
+   const response=await fetch('/api/tracking?code='+encodeURIComponent(code))
+   const payload=await response.json().catch(()=>({}))
+   if(!response.ok)throw new Error(payload.error||'We could not find a shipment with that reference.')
+   setTrackingResult(payload.shipment||null)
+   if(!payload.shipment)throw new Error('We could not find a shipment with that reference.')
+  }catch(error){setTrackingError(error instanceof Error?error.message:'Tracking is temporarily unavailable. Please try again.')}
+  finally{setTrackingBusy(false)}
+ }
+ const faqs=[
+  {q:'What is Twale?',a:'Twale is a logistics platform that brings shipment creation, delivery workflows, status updates and useful account tools into one place for businesses and delivery partners.'},
+  {q:'Who can use Twale?',a:'Businesses can organise shipments and follow their progress. Delivery partners can work through delivery tasks, update milestones and manage their delivery activity.'},
+  {q:'How do I track a shipment?',a:'Enter the tracking reference shared for your shipment in the tracking section on this page. The public view shows the available shipment status without exposing private recipient details.'},
+  {q:'Does Twale provide live GPS tracking?',a:'Twale displays shipment statuses and recorded delivery milestones. Live GPS tracking should not be assumed unless it is explicitly enabled for a particular delivery.'},
+  {q:'Can I get help using the platform?',a:'Yes. Twale Assist is available inside the platform to help explain features, guide you through workflows and answer common logistics questions.'},
+  {q:'How do I get started?',a:'Choose Get started to create an account, or use Sign in if you already have one. You will then be guided to the appropriate workspace.'}
+ ]
+ return <main className="twale-marketing twale-story-site" id="top">
   <header className="marketing-nav story-nav">
    <a className="marketing-brand" href="/" aria-label="Twale home">twale<span>.</span></a>
-   <nav className="story-nav-links" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#twale-assist">Twale Assist</a><a href="#about">About us</a></nav>
+   <nav className="story-nav-links" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#track-shipment">Track a parcel</a><a href="#twale-assist">Twale Assist</a><a href="#about">About us</a></nav>
    <button className="marketing-nav-cta" onClick={onGetStarted}>Get started <ArrowRight size={15}/></button>
   </header>
 
@@ -376,6 +404,22 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
    </div>
   </section>
 
+  <section className="story-track" id="track-shipment">
+   <div className="story-track-photo" role="img" aria-label="Courier preparing a parcel for its next stop"/>
+   <div className="story-track-panel">
+    <span className="story-overline">A QUICK CHECK-IN</span>
+    <h2>Where is your<br/><em>delivery now?</em></h2>
+    <p>Have a tracking reference? Enter it below to see the latest shipment status available on Twale.</p>
+    <form className="story-track-form" onSubmit={e=>{e.preventDefault();void lookupShipment()}}>
+     <label htmlFor="story-tracking-code">TRACKING REFERENCE</label>
+     <div><input id="story-tracking-code" value={trackingCode} onChange={e=>setTrackingCode(e.target.value)} placeholder="e.g. TW-XXXXXXXX" autoComplete="off"/><button type="submit" disabled={trackingBusy}>{trackingBusy?'Checking…':<>Track <ArrowRight size={15}/></>}</button></div>
+    </form>
+    {trackingError&&<p className="story-track-error" role="alert">{trackingError}</p>}
+    {trackingResult&&<div className="story-track-result" aria-live="polite"><div><small>SHIPMENT STATUS</small><strong>{String(trackingResult.status||'Status unavailable').replace(/_/g,' ')}</strong></div><span>{trackingResult.trackingCode||trackingCode.toUpperCase()}</span><p>{trackingResult.originCity||'Pickup'} <ArrowRight size={12}/> {trackingResult.destinationCity||'Destination'}</p></div>}
+    <small className="story-track-privacy">Only public shipment information is shown here. Personal recipient details stay private.</small>
+   </div>
+  </section>
+
   <section className="story-services" id="services">
    <div className="story-services-image" role="img" aria-label="Courier delivering a package to a customer"/>
    <div className="story-services-copy"><span className="story-overline">03 / WHAT YOU CAN DO</span><h2>One place for<br/><em>the moving parts.</em></h2><p>Whether you are sending parcels for your business or handling deliveries on the road, Twale brings the essential workflow together.</p>
@@ -384,20 +428,33 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
    </div>
   </section>
 
+  <section className="story-workspace">
+   <div className="story-workspace-copy"><span className="story-overline">04 / YOUR WORK, IN ONE VIEW</span><h2>A calmer way<br/>to run the <em>day-to-day.</em></h2><p>Shipments, delivery activity, payments and account details belong together. Twale gives each role a focused workspace, so the next task is easier to find.</p><button className="story-inline-link" onClick={onGetStarted}>Step into your workspace <ArrowRight size={15}/></button></div>
+   <div className="story-workspace-art">
+    <div className="story-dash-window"><div className="story-dash-top"><b>twale<span>.</span></b><small>YOUR WORKSPACE</small><i/></div><div className="story-dash-greeting"><small>YOUR DELIVERY OVERVIEW</small><strong>Keep everything<br/>moving.</strong></div><div className="story-dash-stats"><div><small>SHIPMENTS</small><b>All in one view</b><span>View your activity</span></div><div><small>DELIVERY STATUS</small><b>Follow progress</b><span>See each milestone</span></div></div><div className="story-dash-line"><span/><div><b>Shipment activity</b><small>Pickup · In transit · Delivered</small></div><ArrowRight size={15}/></div></div>
+    <div className="story-workspace-note">A workspace that keeps the details close.</div>
+   </div>
+  </section>
+
   <section className="story-assist" id="twale-assist">
-   <div className="story-assist-copy"><span className="story-overline">04 / A HELPFUL HAND ALONG THE WAY</span><h2>Meet <em>Twale Assist.</em></h2><p>Sometimes you just need a little help finding your way around. Twale Assist is the built-in support companion that can help you understand the platform, make sense of delivery workflows and find the next step.</p><p>It is there when you need a clearer answer — without getting in the way of the work.</p><button className="story-assist-cta" onClick={onGetStarted}>Get to know Twale <ArrowRight size={16}/></button></div>
+   <div className="story-assist-copy"><span className="story-overline">05 / A HELPFUL HAND ALONG THE WAY</span><h2>Meet <em>Twale Assist.</em></h2><p>Sometimes you just need a little help finding your way around. Twale Assist is the built-in support companion that can help you understand the platform, make sense of delivery workflows and find the next step.</p><p>It is there when you need a clearer answer — without getting in the way of the work.</p><button className="story-assist-cta" onClick={onGetStarted}>Get to know Twale <ArrowRight size={16}/></button></div>
    <div className="story-assist-visual"><div className="assist-window"><div className="assist-window-top"><span className="assist-window-mark">t.</span><div><b>Twale Assist</b><small>YOUR HELPFUL WORKSPACE COMPANION</small></div><span className="assist-window-dot"/></div><div className="assist-chat"><div className="assist-bubble assist-bubble-ai">Hi there. What would you like a hand with today?</div><div className="assist-bubble assist-bubble-user">How do I get a delivery started?</div><div className="assist-bubble assist-bubble-ai">Start by creating a shipment. Add the pickup and delivery details, then review the information before continuing.</div></div><div className="assist-window-input"><span>Ask Twale Assist...</span><span className="assist-send"><ArrowRight size={14}/></span></div></div><div className="assist-note">A little guidance, right when you need it.</div></div>
   </section>
 
   <section className="story-values">
-   <div className="story-section-tag">05 / WHAT MATTERS TO US</div><h2>Good logistics<br/><em>feels different.</em></h2>
+   <div className="story-section-tag">06 / WHAT MATTERS TO US</div><h2>Good logistics<br/><em>feels different.</em></h2>
    <div className="story-values-grid"><article><span>01</span><h3>Clarity over confusion</h3><p>Useful information should be easy to find, understand and act on.</p></article><article><span>02</span><h3>People before process</h3><p>Behind every parcel is someone waiting, working or building something.</p></article><article><span>03</span><h3>Progress you can follow</h3><p>Every stage matters. We make room for clearer updates along the way.</p></article></div>
+  </section>
+
+  <section className="story-faq" id="faqs">
+   <div className="story-faq-intro"><span className="story-overline">07 / GOOD TO KNOW</span><h2>A few things<br/><em>you might be wondering.</em></h2><p>Quick answers to help you understand how Twale fits into your delivery day.</p></div>
+   <div className="story-faq-list">{faqs.map((faq,index)=><article className={faqOpen===index?'is-open':''} key={faq.q}><button type="button" aria-expanded={faqOpen===index} onClick={()=>setFaqOpen(faqOpen===index?null:index)}><span>{faq.q}</span><i>{faqOpen===index?'−':'+'}</i></button>{faqOpen===index&&<p>{faq.a}</p>}</article>)}</div>
   </section>
 
   <section className="story-final-cta"><div className="story-final-image" role="img" aria-label="Delivery van ready for the next journey"/><div className="story-final-overlay"/><div className="story-final-copy"><span>YOUR NEXT DELIVERY STARTS HERE</span><h2>Ready to move<br/><em>things forward?</em></h2><p>Bring your delivery workflow together with Twale.</p><button className="story-final-button" onClick={onGetStarted}>Get started with Twale <ArrowRight size={16}/></button></div></section>
 
   <footer className="story-footer">
-   <div className="story-footer-main"><div className="story-footer-brand"><a className="marketing-brand" href="/">twale<span>.</span></a><p>Making everyday logistics feel clearer, more connected and easier to move through.</p></div><div className="story-footer-column"><b>EXPLORE</b><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#twale-assist">Twale Assist</a></div><div className="story-footer-column"><b>THE COMPANY</b><a href="#about">About Twale</a><a href="#about">Our approach</a><a href="#services">For businesses & drivers</a></div><div className="story-footer-column"><b>GET STARTED</b><button onClick={onGetStarted}>Create an account <ArrowRight size={13}/></button><button onClick={onGetStarted}>Sign in <ArrowRight size={13}/></button></div></div>
+   <div className="story-footer-main"><div className="story-footer-brand"><a className="marketing-brand" href="/">twale<span>.</span></a><p>Making everyday logistics feel clearer, more connected and easier to move through.</p></div><div className="story-footer-column"><b>EXPLORE</b><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#track-shipment">Track a parcel</a><a href="#faqs">FAQs</a><a href="#twale-assist">Twale Assist</a></div><div className="story-footer-column"><b>THE COMPANY</b><a href="#about">About Twale</a><a href="#about">Our approach</a><a href="#services">For businesses & drivers</a></div><div className="story-footer-column"><b>GET STARTED</b><button onClick={onGetStarted}>Create an account <ArrowRight size={13}/></button><button onClick={onGetStarted}>Sign in <ArrowRight size={13}/></button></div></div>
    <div className="story-footer-bottom"><span>© 2026 Twale. All rights reserved.</span><span>Thoughtful logistics. Every step of the way.</span><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}}>Back to top ↑</a></div>
   </footer>
  </main>
