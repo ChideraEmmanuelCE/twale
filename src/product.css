@@ -1056,3 +1056,55 @@ button:disabled{cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   .twale-welcome-v2 .welcome-v2-copy,.twale-welcome-v2 .welcome-v2-showcase{animation:none}
 }
+
+
+/* Final welcome actions, brighter ambient lighting and fixed marketing navigation. */
+.twale-welcome-v2 .welcome-v2-header{justify-content:flex-end}
+.twale-welcome-v2 .welcome-island-nav{display:flex;align-items:center;gap:8px}
+.twale-welcome-v2 .welcome-island-nav button{
+  min-height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease
+}
+.twale-welcome-v2 .welcome-island-nav .welcome-nav-create{
+  background:#edc778;color:#17392f;border-color:#edc778;
+  box-shadow:0 6px 20px rgba(237,199,120,.24)
+}
+.twale-welcome-v2 .welcome-island-nav .welcome-nav-signin{
+  background:rgba(255,255,255,.12);color:#fff;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+.twale-welcome-v2 .welcome-island-nav button:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.twale-welcome-v2::before{
+  background:
+    radial-gradient(ellipse at 17% 24%,rgba(239,207,143,.25) 0%,rgba(239,207,143,0) 35%),
+    radial-gradient(ellipse at 82% 18%,rgba(160,222,196,.24) 0%,rgba(160,222,196,0) 34%),
+    radial-gradient(ellipse at 72% 78%,rgba(238,191,111,.16) 0%,rgba(238,191,111,0) 32%),
+    linear-gradient(90deg,rgba(5,28,23,.70) 0%,rgba(5,31,25,.53) 48%,rgba(5,31,25,.32) 100%),
+    linear-gradient(180deg,rgba(4,24,20,.14) 0%,rgba(4,24,20,.08) 48%,rgba(4,24,20,.56) 100%),
+    url('https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=2000&q=90') center 48%/cover no-repeat;
+}
+.twale-welcome-v2 .welcome-v2-route-card{box-shadow:0 24px 65px rgba(0,0,0,.18)}
+@media(max-width:600px){
+  .twale-welcome-v2::before{
+    background:
+      radial-gradient(ellipse at 50% 12%,rgba(238,203,137,.24) 0%,rgba(238,203,137,0) 43%),
+      radial-gradient(ellipse at 92% 55%,rgba(149,219,188,.18) 0%,rgba(149,219,188,0) 38%),
+      linear-gradient(180deg,rgba(5,28,23,.40) 0%,rgba(5,31,25,.48) 43%,rgba(5,31,25,.76) 100%),
+      url('https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1200&q=88') center center/cover no-repeat;
+  }
+  .twale-welcome-v2 .welcome-v2-header{justify-content:flex-end;min-height:58px}
+  .twale-welcome-v2 .welcome-island-nav{gap:6px}
+  .twale-welcome-v2 .welcome-island-nav button{min-height:39px;padding:0 13px;font-size:10px}
+}
+/* Keep the first public-page navigation visible while scrolling. */
+.twale-story-site .story-nav{
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);
+  z-index:1000;margin:0;width:calc(100% - 48px);max-width:1180px;
+}
+@media(max-width:700px){
+  .twale-story-site .story-nav{
+    position:fixed;top:8px;left:50%;transform:translateX(-50%);
+    width:calc(100% - 20px);height:58px;margin:0;
+  }
+}
