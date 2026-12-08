@@ -105,7 +105,7 @@ function App(){
  const accountActive=!!authUser
  const [authReady,setAuthReady]=useState(false)
  const [authBusy,setAuthBusy]=useState(false)
- const [authMode,setAuthMode]=useState<'signup'|'signin'>('signup')
+ const [authMode,setAuthMode]=useState<'signup'|'signin'>('signin')
  const [entryPage,setEntryPage]=useState<'home'|'auth'>(()=>window.location.pathname.startsWith('/auth')?'auth':'home')
  const [authMessage,setAuthMessage]=useState('')
  const [authError,setAuthError]=useState('')
@@ -284,7 +284,7 @@ function App(){
  const refreshMyDeliveries=async()=>{if(!supabase||!authUser)return;const result=await supabase.from('shipments').select('*,shipment_addresses(*),shipment_events(*)').eq('assigned_driver_id',authUser.id).order('created_at',{ascending:false});if(!result.error)setShipments((result.data||[]).map(mapShipmentRow))}
  const setStatus=async(id:string,status:Status)=>{const current=shipments.find(s=>s.id===id);if(!current)return;if(authUser){if(role!=='driver'||!supabase||!current.databaseId){notify('Only the assigned verified driver can update this delivery.');return}const statusMap:Partial<Record<Status,string>>={'Picked up':'picked_up','In transit':'in_transit','Delivered':'delivered'};const dbStatus=statusMap[status];if(!dbStatus||!nextMilestones[current.status].includes(status)){notify('This delivery milestone is out of sequence.');return}try{const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error('Your session has expired. Sign in again.');const response=await fetch('/api/driver/update-milestone',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({shipmentId:current.databaseId,status:dbStatus})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'The delivery milestone could not be saved.');setShipments(p=>p.map(s=>s.id===id?{...s,status}:s));setSelected(p=>p?.id===id?{...p,status}:p);notify(status==='Delivered'?'Delivery marked complete.':'Delivery updated: '+status+'.');await hydrateUser(authUser)}catch(error){notify(error instanceof Error?error.message:'Could not update this delivery.')}return}const next:Record<Status,Status|undefined>={'Draft':undefined,'Awaiting payment':undefined,'Delivery failed':undefined,'Cancelled':undefined,'Returned':undefined,'Ready for matching':'Assigned','Assigned':'Picked up','Awaiting pickup':'Picked up','Picked up':'In transit','In transit':'Delivered','Delivered':undefined};if(next[current.status]!==status){notify('Shipment milestones must be completed in order.');return}setShipments(p=>p.map(s=>s.id===id?{...s,status}:s));setSelected(p=>p?.id===id?{...p,status}:p);notify('Shipment milestone recorded in demo data.')}
  if(!authReady)return <AuthLoadingScreen/>
- if(!accountActive)return entryPage==='auth'?<AuthScreen mode={authMode} setMode={next=>{setAuthMode(next);setAuthError('');setAuthMessage('');setAccountForm(current=>({...current,password:''}))}} form={accountForm} setForm={setAccountForm} showPassword={showPassword} setShowPassword={setShowPassword} busy={authBusy} error={authError} message={authMessage} onSubmit={authMode==='signup'?register:signIn} onBack={()=>navigateEntry('home')}/>:<TwaleLanding onCreateAccount={()=>navigateEntry('auth','signup')} onSignIn={()=>navigateEntry('auth','signin')}/>
+ if(!accountActive)return <AuthScreen mode={authMode} setMode={next=>{setAuthMode(next);setAuthError('');setAuthMessage('');setAccountForm(current=>({...current,password:''}))}} form={accountForm} setForm={setAccountForm} showPassword={showPassword} setShowPassword={setShowPassword} busy={authBusy} error={authError} message={authMessage} onSubmit={authMode==='signup'?register:signIn}/>
  return <div className="app-shell">
  <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
   <div className="brand-row"><a className="brand" href="#" onClick={e=>{e.preventDefault();go('Overview')}}><span className="wordmark">twale</span><span className="wordmark-dot">.</span></a><button className="icon-btn close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
@@ -367,42 +367,27 @@ function TwaleLanding({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSig
   <footer className="landing-footer"><span>© 2026 TWALE</span><span>BUILT FOR THE WAY NIGERIA MOVES</span></footer>
  </main>
 }
-function AuthScreen({mode,setMode,form,setForm,showPassword,setShowPassword,busy,error,message,onSubmit,onBack}:{mode:'signup'|'signin';setMode:(mode:'signup'|'signin')=>void;form:AuthAccountForm;setForm:React.Dispatch<React.SetStateAction<AuthAccountForm>>;showPassword:boolean;setShowPassword:(show:boolean)=>void;busy:boolean;error:string;message:string;onSubmit:(e:React.FormEvent<HTMLFormElement>)=>void;onBack:()=>void}){
- return <main className="auth-experience">
-  <section className="auth-story">
-   <div className="auth-brand"><span className="auth-brand-word">twale</span><span className="auth-brand-mark">.</span><span className="auth-brand-divider"/><span className="auth-brand-caption">MOVE WITH CONFIDENCE</span></div>
-   <div className="auth-story-content">
-    <span className="auth-kicker"><i/> DELIVERY, MADE CLEARER</span>
-    <h1>Move every parcel with <em>confidence.</em></h1>
-    <p>One calmer workspace for your deliveries — from the first booking to the final handover.</p>
-    <div className="auth-visual-card" aria-label="Illustration of a parcel moving from pickup to delivery">
-     <div className="auth-visual-top"><span><MapPin size={13}/> LAGOS, NIGERIA</span><span className="auth-visual-live"><i/> DELIVERY FLOW</span></div>
-     <div className="auth-route-visual"><div className="auth-route-node"><span><Package size={16}/></span><div><small>PICKUP</small><strong>Your starting point</strong></div></div><div className="auth-route-track"><i/><i/><i/></div><div className="auth-route-node destination"><span><MapPin size={16}/></span><div><small>DESTINATION</small><strong>Right where it belongs</strong></div></div></div>
-     <div className="auth-visual-bottom"><span><ShieldCheck size={14}/> Built around trust</span><span><Route size={14}/> Clear delivery milestones</span></div>
-     <div className="auth-floating-package"><span><PackageCheck size={16}/></span><div><strong>Every step, in view</strong><small>From pickup to arrival</small></div><CheckCircle2 size={16}/></div>
-    </div>
-    <div className="auth-story-points">
-     <div><span><PackageCheck size={17}/></span><div><strong>Stay on top of every shipment</strong><small>Clear records and simple tracking.</small></div></div>
-     <div><span><ShieldCheck size={17}/></span><div><strong>Keep every handover trusted</strong><small>Privacy and accountability at each step.</small></div></div>
-    </div>
-   </div>
-   <div className="auth-story-footer"><span>BUILT FOR THE WAY NIGERIA MOVES</span><span><i/> BUSINESS · DRIVER · DELIVERY</span></div>
-   <div className="auth-orbit auth-orbit-one"/><div className="auth-orbit auth-orbit-two"/>
-  </section>
+function AuthScreen({mode,setMode,form,setForm,showPassword,setShowPassword,busy,error,message,onSubmit}:{mode:'signup'|'signin';setMode:(mode:'signup'|'signin')=>void;form:AuthAccountForm;setForm:React.Dispatch<React.SetStateAction<AuthAccountForm>>;showPassword:boolean;setShowPassword:(show:boolean)=>void;busy:boolean;error:string;message:string;onSubmit:(e:React.FormEvent<HTMLFormElement>)=>void}){
+ return <main className="auth-experience auth-compact">
   <section className="auth-panel">
-   <button type="button" className="auth-back-home" onClick={onBack}><span aria-hidden="true">←</span> Back to home</button>
-   <div className="auth-panel-top"><span>YOUR LOGISTICS WORKSPACE</span><span><ShieldCheck size={13}/> SECURE ACCESS</span></div>
-   <div className="auth-card">
-    <div className="auth-card-heading"><span className="auth-card-eyebrow">{mode==='signup'?'START WITH TWALE':'GOOD TO HAVE YOU BACK'}</span><h2>{mode==='signup'?'Create your account':'Welcome back.'}</h2><p>{mode==='signup'?'Set up your account and bring your delivery operations into one place.':'Sign in to pick up right where your deliveries left off.'}</p></div>
-    <div className="auth-tabs" role="tablist" aria-label="Account access"><button type="button" role="tab" aria-selected={mode==='signin'} className={mode==='signin'?'selected':''} onClick={()=>setMode('signin')}>Sign in</button><button type="button" role="tab" aria-selected={mode==='signup'} className={mode==='signup'?'selected':''} onClick={()=>setMode('signup')}>Create account</button></div>
-    <form className="auth-form-v2" onSubmit={onSubmit}>
-     {mode==='signup'&&<><label className="auth-field"><span>Full name</span><input autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Enter your full name" required/></label><label className="auth-field"><span>Account type</span><select value={form.role} onChange={e=>setForm({...form,role:e.target.value as Role})}><option value="business">Business / Sender</option><option value="driver">Delivery partner / Driver</option></select></label></>}
-     <label className="auth-field"><span>Email address</span><input type="email" autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com" required/></label>
-     <label className="auth-field"><span>Password</span><div className="auth-password"><input type={showPassword?'text':'password'} autoComplete={mode==='signup'?'new-password':'current-password'} value={form.password} onChange={e=>setForm({...form,password:e.target.value})} minLength={8} placeholder={mode==='signup'?'At least 8 characters':'Enter your password'} required/><button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
-     {error&&<div className="auth-feedback error" role="alert">{error}</div>}{message&&<div className="auth-feedback success" role="status">{message}</div>}
-     <button className="auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':mode==='signup'?'Create my account':'Sign in securely'} <ArrowRight size={17}/></button>
-    </form>
-    <div className="auth-card-footer"><ShieldCheck size={15}/><span>Your account is protected by Twale's secure sign-in service. Never share your password or one-time codes with anyone.</span></div>
+   <div className="auth-card auth-card-compact">
+    <div className="auth-photo-banner">
+     <img src="https://images.unsplash.com/photo-1758523670564-d1d6a734dc0b?auto=format&fit=crop&w=1400&q=85" alt="A customer receiving a parcel from a delivery courier"/>
+     <div className="auth-photo-shade"/>
+     <a className="auth-photo-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
+    </div>
+    <div className="auth-card-inner">
+     <div className="auth-card-heading"><span className="auth-card-eyebrow">{mode==='signup'?'GET STARTED WITH TWALE':'WELCOME BACK'}</span><h2>{mode==='signup'?'Create your account':'Welcome back.'}</h2><p>{mode==='signup'?'Create an account to manage your deliveries and logistics.':'Sign in to continue to your Twale workspace.'}</p></div>
+     <div className="auth-tabs" role="tablist" aria-label="Account access"><button type="button" role="tab" aria-selected={mode==='signin'} className={mode==='signin'?'selected':''} onClick={()=>setMode('signin')}>Sign in</button><button type="button" role="tab" aria-selected={mode==='signup'} className={mode==='signup'?'selected':''} onClick={()=>setMode('signup')}>Create account</button></div>
+     <form className="auth-form-v2" onSubmit={onSubmit}>
+      {mode==='signup'&&<><label className="auth-field"><span>Full name</span><input autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Enter your full name" required/></label><label className="auth-field"><span>Account type</span><select value={form.role} onChange={e=>setForm({...form,role:e.target.value as Role})}><option value="business">Business / Sender</option><option value="driver">Delivery partner / Driver</option></select></label></>}
+      <label className="auth-field"><span>Email address</span><input type="email" autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com" required/></label>
+      <label className="auth-field"><span>Password</span><div className="auth-password"><input type={showPassword?'text':'password'} autoComplete={mode==='signup'?'new-password':'current-password'} value={form.password} onChange={e=>setForm({...form,password:e.target.value})} minLength={8} placeholder={mode==='signup'?'At least 8 characters':'Enter your password'} required/><button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
+      {error&&<div className="auth-feedback error" role="alert">{error}</div>}{message&&<div className="auth-feedback success" role="status">{message}</div>}
+      <button className="auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':mode==='signup'?'Create my account':'Sign in securely'} <ArrowRight size={17}/></button>
+     </form>
+     <div className="auth-card-footer"><ShieldCheck size={15}/><span>Your account is protected by Twale's secure sign-in service. Never share your password or one-time codes with anyone.</span></div>
+    </div>
    </div>
    <div className="auth-panel-bottom"><span>© 2026 Twale</span><span>Delivery operations, made clearer.</span></div>
   </section>
