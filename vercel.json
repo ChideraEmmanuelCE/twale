@@ -1,8 +1,21 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    },
+    {
+      "src": "api/[...route].ts",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "api/assist.ts",
+      "use": "@vercel/node"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -37,6 +50,23 @@
           "value": "private, no-store, max-age=0, must-revalidate"
         }
       ]
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/assist(?:/.*)?",
+      "dest": "/api/assist.ts"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/[...route].ts?route=$1"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }
