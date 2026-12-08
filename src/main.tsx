@@ -463,7 +463,7 @@ function TwaleWelcome({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSig
  return <main className="twale-landing twale-welcome-v2">
   <header className="welcome-v2-header">
    <a className="landing-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
-   <div className="welcome-v2-header-note"><span className="welcome-live-dot"/> YOUR LOGISTICS WORKSPACE STARTS HERE</div>
+   <div className="welcome-v2-header-note">YOUR LOGISTICS WORKSPACE STARTS HERE</div>
    <button className="welcome-v2-signin" onClick={onSignIn}>Already have an account? <strong>Sign in <ArrowRight size={14}/></strong></button>
   </header>
   <section className="welcome-v2-hero">
@@ -475,30 +475,30 @@ function TwaleWelcome({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSig
      <button className="landing-primary" onClick={onCreateAccount}>Create your account <ArrowRight size={16}/></button>
      <button className="landing-secondary" onClick={onSignIn}>Sign in</button>
     </div>
-    <div className="welcome-v2-assurance"><ShieldCheck size={17}/><span>A simpler, more organised way to move deliveries.</span></div>
+    <div className="welcome-v2-assurance"><span>A simpler, more organised way to move deliveries.</span></div>
    </div>
    <div className="welcome-v2-showcase" aria-label="Illustration of a delivery journey">
     <div className="welcome-v2-halo welcome-v2-halo-one"/><div className="welcome-v2-halo welcome-v2-halo-two"/>
-    <div className="welcome-v2-route-label"><span><MapPin size={13}/> DELIVERY JOURNEY</span><span className="welcome-route-status"><i/> IN PROGRESS</span></div>
+    <div className="welcome-v2-route-label"><span>DELIVERY JOURNEY</span><span className="welcome-route-status">IN PROGRESS</span></div>
     <div className="welcome-v2-route-card">
-     <div className="welcome-route-card-head"><div className="welcome-route-icon"><Package size={25}/></div><div><small>YOUR SHIPMENT</small><strong>Every parcel has a path.</strong></div><span className="welcome-route-check"><CheckCircle2 size={19}/></span></div>
+     <div className="welcome-route-card-head"><div className="welcome-route-icon">01</div><div><small>YOUR SHIPMENT</small><strong>Every parcel has a path.</strong></div></div>
      <div className="welcome-route-path">
-      <div className="welcome-route-stop"><span className="welcome-stop-icon"><Package size={16}/></span><div><small>FROM</small><strong>Pickup point</strong><p>Ready for its journey</p></div><b>01</b></div>
+      <div className="welcome-route-stop"><span className="welcome-stop-icon">01</span><div><small>FROM</small><strong>Pickup point</strong><p>Ready for its journey</p></div><b>01</b></div>
       <div className="welcome-route-connector"><span/></div>
-      <div className="welcome-route-stop"><span className="welcome-stop-icon welcome-stop-icon-gold"><Truck size={17}/></span><div><small>ON THE WAY</small><strong>Delivery in motion</strong><p>Follow each milestone</p></div><b>02</b></div>
+      <div className="welcome-route-stop"><span className="welcome-stop-icon welcome-stop-icon-gold">02</span><div><small>ON THE WAY</small><strong>Delivery in motion</strong><p>Follow each milestone</p></div><b>02</b></div>
       <div className="welcome-route-connector welcome-route-connector-last"><span/></div>
-      <div className="welcome-route-stop"><span className="welcome-stop-icon welcome-stop-icon-muted"><MapPin size={16}/></span><div><small>TO</small><strong>Destination</strong><p>One step at a time</p></div><b>03</b></div>
+      <div className="welcome-route-stop"><span className="welcome-stop-icon welcome-stop-icon-muted">03</span><div><small>TO</small><strong>Destination</strong><p>One step at a time</p></div><b>03</b></div>
      </div>
-     <div className="welcome-route-card-foot"><span><ShieldCheck size={14}/> Clear updates. Better coordination.</span><span>twale.</span></div>
+     <div className="welcome-route-card-foot"><span>Clear updates. Better coordination.</span><span>twale.</span></div>
     </div>
-    <div className="welcome-v2-floating-note"><span><Clock3 size={16}/></span><div><strong>Stay in the loop</strong><small>Keep the journey organised</small></div></div>
-    <div className="welcome-v2-decoration welcome-v2-decoration-a">✳</div><div className="welcome-v2-decoration welcome-v2-decoration-b">✦</div>
+    <div className="welcome-v2-floating-note"><span className="welcome-note-mark">TW</span><div><strong>Stay in the loop</strong><small>Keep the journey organised</small></div></div>
+    
    </div>
   </section>
   <section className="welcome-v2-benefits">
-   <div><span className="welcome-benefit-icon"><Package size={18}/></span><div><strong>Organise deliveries</strong><small>Keep shipment details together</small></div></div>
-   <div><span className="welcome-benefit-icon welcome-benefit-gold"><MapPin size={18}/></span><div><strong>Follow the journey</strong><small>See progress at each milestone</small></div></div>
-   <div><span className="welcome-benefit-icon welcome-benefit-dark"><Truck size={18}/></span><div><strong>Move with clarity</strong><small>Bring delivery workflows together</small></div></div>
+   <div><span className="welcome-benefit-icon">01</span><div><strong>Organise deliveries</strong><small>Keep shipment details together</small></div></div>
+   <div><span className="welcome-benefit-icon welcome-benefit-gold">02</span><div><strong>Follow the journey</strong><small>See progress at each milestone</small></div></div>
+   <div><span className="welcome-benefit-icon welcome-benefit-dark">03</span><div><strong>Move with clarity</strong><small>Bring delivery workflows together</small></div></div>
   </section>
   <footer className="landing-footer"><span>© 2026 Twale</span><span>Delivery operations, made clearer.</span></footer>
  </main>
