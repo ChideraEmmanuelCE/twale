@@ -217,7 +217,16 @@ function App(){
   const {data:{subscription}}=client.auth.onAuthStateChange((event,session)=>{
    if(!alive)return
    if(session?.user){
-    if(event==='SIGNED_IN'||event==='USER_UPDATED')void hydrateUser(session.user)
+    if(event==='SIGNED_IN'||event==='USER_UPDATED'){
+     // Start database hydration only after the auth callback has completed.
+     const signedInUser=session.user
+     window.setTimeout(()=>{
+      if(!alive)return
+      void hydrateUser(signedInUser).catch(error=>{
+       if(alive)notify(error instanceof Error?'You are signed in, but your Twale profile could not finish loading: '+error.message:'You are signed in, but your Twale profile could not finish loading. Please refresh.')
+      })
+     },0)
+    }
    }else if(event==='SIGNED_OUT'){
     setAuthUser(null);setTransactions([]);setIsAdmin(false);setAdminShipments([]);setAdminPayments([]);setAdminDrivers([]);setDriverOffers([])
    }
