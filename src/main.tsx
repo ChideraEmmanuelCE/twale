@@ -476,7 +476,7 @@ function TwaleWelcome({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSig
     </div>
     <div className="welcome-v2-assurance"><span>A simpler, more organised way to move deliveries.</span></div>
    </div>
-   <div className="welcome-v2-showcase" aria-label="Delivery journey and logistics photography"><div className="welcome-v2-photo" role="img" aria-label="A courier preparing parcels for delivery"/></div>
+   <div className="welcome-v2-showcase" aria-label="Delivery journey and logistics photography"><div className="welcome-v2-photo" role="img" aria-label="A courier preparing parcels for delivery"/>
     <div className="welcome-v2-halo welcome-v2-halo-one"/><div className="welcome-v2-halo welcome-v2-halo-two"/>
     <div className="welcome-v2-route-label"><span>DELIVERY JOURNEY</span><span className="welcome-route-status">IN PROGRESS</span></div>
     <div className="welcome-v2-route-card">
