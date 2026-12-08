@@ -284,6 +284,7 @@ function App(){
  const refreshMyDeliveries=async()=>{if(!supabase||!authUser)return;const result=await supabase.from('shipments').select('*,shipment_addresses(*),shipment_events(*)').eq('assigned_driver_id',authUser.id).order('created_at',{ascending:false});if(!result.error)setShipments((result.data||[]).map(mapShipmentRow))}
  const setStatus=async(id:string,status:Status)=>{const current=shipments.find(s=>s.id===id);if(!current)return;if(authUser){if(role!=='driver'||!supabase||!current.databaseId){notify('Only the assigned verified driver can update this delivery.');return}const statusMap:Partial<Record<Status,string>>={'Picked up':'picked_up','In transit':'in_transit','Delivered':'delivered'};const dbStatus=statusMap[status];if(!dbStatus||!nextMilestones[current.status].includes(status)){notify('This delivery milestone is out of sequence.');return}try{const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error('Your session has expired. Sign in again.');const response=await fetch('/api/driver/update-milestone',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({shipmentId:current.databaseId,status:dbStatus})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'The delivery milestone could not be saved.');setShipments(p=>p.map(s=>s.id===id?{...s,status}:s));setSelected(p=>p?.id===id?{...p,status}:p);notify(status==='Delivered'?'Delivery marked complete.':'Delivery updated: '+status+'.');await hydrateUser(authUser)}catch(error){notify(error instanceof Error?error.message:'Could not update this delivery.')}return}const next:Record<Status,Status|undefined>={'Draft':undefined,'Awaiting payment':undefined,'Delivery failed':undefined,'Cancelled':undefined,'Returned':undefined,'Ready for matching':'Assigned','Assigned':'Picked up','Awaiting pickup':'Picked up','Picked up':'In transit','In transit':'Delivered','Delivered':undefined};if(next[current.status]!==status){notify('Shipment milestones must be completed in order.');return}setShipments(p=>p.map(s=>s.id===id?{...s,status}:s));setSelected(p=>p?.id===id?{...p,status}:p);notify('Shipment milestone recorded in demo data.')}
  if(!authReady)return <AuthLoadingScreen/>
+ if(!accountActive&&entryPage==='home')return <TwaleLanding onCreateAccount={()=>navigateEntry('auth','signup')} onSignIn={()=>navigateEntry('auth','signin')}/>;
  if(!accountActive)return <AuthScreen mode={authMode} setMode={next=>{setAuthMode(next);setAuthError('');setAuthMessage('');setAccountForm(current=>({...current,password:''}))}} form={accountForm} setForm={setAccountForm} showPassword={showPassword} setShowPassword={setShowPassword} busy={authBusy} error={authError} message={authMessage} onSubmit={authMode==='signup'?register:signIn}/>
  return <div className="app-shell">
  <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
@@ -335,46 +336,32 @@ function App(){
 function AuthLoadingScreen(){return <div className="auth-loading-screen"><span className="auth-spinner"/><strong>Preparing your Twale workspace</strong><small>Securely checking your account…</small></div>}
 function TwaleLanding({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSignIn:()=>void}){
  return <main className="twale-landing">
-  <div className="landing-glow landing-glow-one"/><div className="landing-glow landing-glow-two"/>
   <header className="landing-header">
    <a className="landing-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
-   <span className="landing-header-note"><span/> DELIVERY, MADE CLEARER</span>
   </header>
-  <section className="landing-hero">
-   <div className="landing-copy">
-    <span className="landing-eyebrow"><Sparkles size={13}/> A CLEARER WAY TO MOVE GOODS</span>
-    <h1>Move what matters.<br/><em>We'll help it get there.</em></h1>
-    <p>Bring your deliveries, drivers and day-to-day logistics into one calmer place. Simple to start. Clear at every step.</p>
-    <div className="landing-actions">
-     <button type="button" className="landing-primary" onClick={onCreateAccount}>Create account <ArrowRight size={17}/></button>
-     <button type="button" className="landing-secondary" onClick={onSignIn}>Sign in <ArrowRight size={16}/></button>
-    </div>
-    <div className="landing-trust"><ShieldCheck size={15}/><span>Built for businesses and delivery partners</span></div>
+  <section className="landing-content">
+   <div className="landing-art" aria-hidden="true">
+    <div className="landing-art-box"><Package size={62} strokeWidth={1.35}/></div>
+    <div className="landing-art-truck"><Truck size={54} strokeWidth={1.4}/></div>
    </div>
-   <div className="landing-art" aria-label="Abstract parcel delivery illustration">
-    <div className="landing-art-orbit orbit-a"/><div className="landing-art-orbit orbit-b"/>
-    <div className="landing-route route-back"><span/><i/><span/></div>
-    <div className="landing-route route-front"><span/><i/><span/></div>
-    <div className="landing-glass-card">
-     <div className="landing-card-top"><span><i/> TWALE DELIVERY FLOW</span><span className="landing-card-spark"><Sparkles size={13}/></span></div>
-     <div className="landing-parcel-wrap"><div className="landing-parcel"><div className="parcel-top"/><div className="parcel-front"/><div className="parcel-side"/><div className="parcel-tape"/></div></div>
-     <div className="landing-card-bottom"><span><MapPin size={14}/> PICKUP</span><span className="landing-route-dots">······</span><span><PackageCheck size={14}/> ARRIVAL</span></div>
-    </div>
-    <div className="landing-float-chip"><span><Check size={14}/></span><div><strong>Every step, in view</strong><small>From pickup to handover</small></div></div>
-    <div className="landing-float-label"><Route size={14}/> MOVE WITH CONFIDENCE</div>
+   <span className="landing-eyebrow">LOGISTICS, MADE SIMPLE</span>
+   <h1>Welcome to Twale.</h1>
+   <p>Move your deliveries forward with a clearer, simpler way to manage logistics.</p>
+   <div className="landing-actions">
+    <button className="landing-primary" onClick={onCreateAccount}>Create account <ArrowRight size={16}/></button>
+    <button className="landing-secondary" onClick={onSignIn}>Sign in</button>
    </div>
   </section>
-  <footer className="landing-footer"><span>© 2026 TWALE</span><span>BUILT FOR THE WAY NIGERIA MOVES</span></footer>
+  <footer className="landing-footer"><span>© 2026 Twale</span><span>Delivery operations, made clearer.</span></footer>
  </main>
 }
 function AuthScreen({mode,setMode,form,setForm,showPassword,setShowPassword,busy,error,message,onSubmit}:{mode:'signup'|'signin';setMode:(mode:'signup'|'signin')=>void;form:AuthAccountForm;setForm:React.Dispatch<React.SetStateAction<AuthAccountForm>>;showPassword:boolean;setShowPassword:(show:boolean)=>void;busy:boolean;error:string;message:string;onSubmit:(e:React.FormEvent<HTMLFormElement>)=>void}){
  return <main className="auth-experience auth-compact">
   <section className="auth-panel">
    <div className="auth-card auth-card-compact">
-    <div className="auth-photo-banner">
-     <img src="https://images.unsplash.com/photo-1758523670564-d1d6a734dc0b?auto=format&fit=crop&w=1400&q=85" alt="A customer receiving a parcel from a delivery courier"/>
-     <div className="auth-photo-shade"/>
+    <div className="auth-illustration" aria-hidden="true">
      <a className="auth-photo-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
+     <div className="auth-illustration-icons"><Package size={48} strokeWidth={1.4}/><Truck size={42} strokeWidth={1.4}/></div>
     </div>
     <div className="auth-card-inner">
      <div className="auth-card-heading"><span className="auth-card-eyebrow">{mode==='signup'?'GET STARTED WITH TWALE':'WELCOME BACK'}</span><h2>{mode==='signup'?'Create your account':'Welcome back.'}</h2><p>{mode==='signup'?'Create an account to manage your deliveries and logistics.':'Sign in to continue to your Twale workspace.'}</p></div>
