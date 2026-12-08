@@ -106,6 +106,7 @@ function App(){
  const [authReady,setAuthReady]=useState(false)
  const [authBusy,setAuthBusy]=useState(false)
  const [authMode,setAuthMode]=useState<'signup'|'signin'>('signup')
+ const [entryPage,setEntryPage]=useState<'home'|'auth'>(()=>window.location.pathname.startsWith('/auth')?'auth':'home')
  const [authMessage,setAuthMessage]=useState('')
  const [authError,setAuthError]=useState('')
  const [journeyForm,setJourneyForm]=useState({from:'Lagos',to:'Abuja',date:'2026-12-08',time:'08:00',capacity:'25',vehicle:'Car'})
@@ -117,6 +118,7 @@ function App(){
  const visible=useMemo(()=>shipments.filter(s=>(filter==='All'||s.status===filter)&&[s.id,s.recipient,s.route,s.category].join(' ').toLowerCase().includes(query.toLowerCase())),[shipments,filter,query])
  const tracked=shipments.find(s=>s.id.toLowerCase()===tracking.trim().toLowerCase())
  const notify=(m:string)=>{setToast(m);window.setTimeout(()=>setToast(''),2800)}
+ const navigateEntry=(page:'home'|'auth',mode?:'signup'|'signin')=>{const path=page==='auth'?'/auth':'/';if(window.location.pathname!==path)window.history.pushState({twaleEntry:page},'',path);setEntryPage(page);if(mode){setAuthMode(mode);setAuthError('');setAuthMessage('');setAccountForm(current=>({...current,password:''}))}}
  const shareTwale=async()=>{const url=window.location.origin+window.location.pathname;const data={title:'Twale Logistics',text:'Explore Twale — a clearer way to manage delivery operations.',url};try{if(navigator.share){await navigator.share(data);return}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);notify('Twale link copied. You can now share it.');return}notify('Your browser does not support link sharing or clipboard access.')}catch(error){if(error instanceof Error&&error.name==='AbortError')return;try{await navigator.clipboard.writeText(url);notify('Twale link copied. You can now share it.')}catch{notify('Could not share the link in this browser.')}}}
  const loadAdminQueue=async()=>{const client=supabase;if(!client){setIsAdmin(false);setAdminShipments([]);setAdminPayments([]);setAdminDrivers([]);setAdminVerifications([]);setAdminPayouts([]);return}setAdminLoading(true);try{const {data:{session}}=await client.auth.getSession();if(!session?.access_token){setIsAdmin(false);setAdminShipments([]);setAdminPayments([]);setAdminDrivers([]);setAdminVerifications([]);setAdminPayouts([]);return}const headers={Authorization:'Bearer '+session.access_token};const [shipmentResponse,paymentResponse,driverResponse,verificationResponse,payoutResponse]=await Promise.all([fetch('/api/admin/shipments',{headers}),fetch('/api/admin/payments',{headers}),fetch('/api/admin/drivers',{headers}),fetch('/api/admin/verification',{headers}),fetch('/api/admin/payouts',{headers})]);if([shipmentResponse,paymentResponse,driverResponse].some(response=>response.status===403||response.status===401)){setIsAdmin(false);setAdminShipments([]);setAdminPayments([]);setAdminDrivers([]);setAdminVerifications([]);setAdminPayouts([]);return}if([shipmentResponse,paymentResponse,driverResponse].some(response=>!response.ok))throw new Error('Operations queue request failed');const [shipmentPayload,paymentPayload,driverPayload,verificationPayload,payoutPayload]=await Promise.all([shipmentResponse.json(),paymentResponse.json(),driverResponse.json(),verificationResponse.ok?verificationResponse.json():Promise.resolve({submissions:[]}),payoutResponse.ok?payoutResponse.json():Promise.resolve({payouts:[]})]);setIsAdmin(true);setAdminShipments((shipmentPayload.shipments||[]) as AdminShipment[]);setAdminPayments((paymentPayload.payments||[]) as AdminPayment[]);setAdminDrivers((driverPayload.drivers||[]) as AdminDriver[]);setAdminVerifications((verificationPayload.submissions||[]) as VerificationSubmission[]);setAdminPayouts((payoutPayload.payouts||[]) as PayoutRecord[])}catch{setIsAdmin(false)}finally{setAdminLoading(false)}}
  const trackShipment=async()=>{const code=tracking.trim().toUpperCase();setTrackingError('');setPublicTracked(null);if(!code){setTrackingError('Enter a tracking reference to search.');return}if(shipments.some(s=>s.id.toUpperCase()===code))return;setTrackingLoading(true);try{const response=await fetch('/api/tracking?code='+encodeURIComponent(code));const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'Shipment could not be found.');const item=payload.shipment;const status=item.status as Status;const origin=String(item.originCity||'Pickup location'),destination=String(item.destinationCity||'Delivery location');setPublicTracked({id:item.trackingCode,recipient:'Private',phone:'Private',route:origin+' → '+destination,date:new Date(item.createdAt).toLocaleString(),amount:'Not shown publicly',status,initials:'TW',color:'blue',category:item.category||'Parcel',weight:item.weightKg==null?'Not specified':item.weightKg+' kg',pickup:origin,dropoff:destination,notes:'',source:'public',events:(payload.events||[]).map((event:any)=>({event_type:event.eventType,description:null,created_at:event.createdAt}))})}catch(error){setTrackingError(error instanceof Error?error.message:'Tracking is temporarily unavailable.')}finally{setTrackingLoading(false)}}
@@ -195,6 +197,7 @@ function App(){
  const reconcileAdminPayment=async(paymentId:string)=>{const client=supabase;if(!client||!isAdmin){notify('You are not authorized to reconcile payments.');return}const {data:{session}}=await client.auth.getSession();if(!session?.access_token){notify('Sign in again to continue.');return}const response=await fetch('/api/admin/payments?operation=reconcile',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({paymentId})});const payload=await response.json().catch(()=>({}));if(!response.ok&&response.status!==202){notify(payload.error||'Payment could not be reconciled.');return}notify(payload.message||'Payment reconciliation checked.');await loadAdminQueue();if(authUser)await hydrateUser(authUser)}
  const loadReceipt=async(paymentId:string)=>{const client=supabase;if(!client){notify('Sign in to view a payment receipt.');return}setReceiptLoading(paymentId);try{const {data:{session}}=await client.auth.getSession();if(!session?.access_token)throw new Error('Your session has expired. Sign in again.');const response=await fetch('/api/payments/receipt?paymentId='+encodeURIComponent(paymentId),{headers:{Authorization:'Bearer '+session.access_token}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'Receipt could not be loaded.');setReceipt(payload.receipt as ReceiptData)}catch(error){notify(error instanceof Error?error.message:'Receipt could not be loaded.')}finally{setReceiptLoading('')}}
  const issueAdminQuote=async(shipmentId:string,amountNaira:number)=>{const client=supabase;if(!client||!isAdmin){notify('You are not authorized to issue shipment quotes.');return}const {data:{session}}=await client.auth.getSession();if(!session?.access_token){notify('Sign in again to continue.');return}const response=await fetch('/api/admin/quote',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({shipmentId,amountNaira})});const payload=await response.json().catch(()=>({}));if(!response.ok){notify(payload.error||'Quote could not be issued.');return}notify('Approved quote saved for '+payload.trackingCode+'.');await loadAdminQueue();if(authUser)await hydrateUser(authUser)}
+ useEffect(()=>{const syncEntryPage=()=>setEntryPage(window.location.pathname.startsWith('/auth')?'auth':'home');window.addEventListener('popstate',syncEntryPage);return()=>window.removeEventListener('popstate',syncEntryPage)},[])
  useEffect(()=>{
   const client=supabase
   if(!client){setAuthReady(true);return}
@@ -281,7 +284,7 @@ function App(){
  const refreshMyDeliveries=async()=>{if(!supabase||!authUser)return;const result=await supabase.from('shipments').select('*,shipment_addresses(*),shipment_events(*)').eq('assigned_driver_id',authUser.id).order('created_at',{ascending:false});if(!result.error)setShipments((result.data||[]).map(mapShipmentRow))}
  const setStatus=async(id:string,status:Status)=>{const current=shipments.find(s=>s.id===id);if(!current)return;if(authUser){if(role!=='driver'||!supabase||!current.databaseId){notify('Only the assigned verified driver can update this delivery.');return}const statusMap:Partial<Record<Status,string>>={'Picked up':'picked_up','In transit':'in_transit','Delivered':'delivered'};const dbStatus=statusMap[status];if(!dbStatus||!nextMilestones[current.status].includes(status)){notify('This delivery milestone is out of sequence.');return}try{const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error('Your session has expired. Sign in again.');const response=await fetch('/api/driver/update-milestone',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({shipmentId:current.databaseId,status:dbStatus})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'The delivery milestone could not be saved.');setShipments(p=>p.map(s=>s.id===id?{...s,status}:s));setSelected(p=>p?.id===id?{...p,status}:p);notify(status==='Delivered'?'Delivery marked complete.':'Delivery updated: '+status+'.');await hydrateUser(authUser)}catch(error){notify(error instanceof Error?error.message:'Could not update this delivery.')}return}const next:Record<Status,Status|undefined>={'Draft':undefined,'Awaiting payment':undefined,'Delivery failed':undefined,'Cancelled':undefined,'Returned':undefined,'Ready for matching':'Assigned','Assigned':'Picked up','Awaiting pickup':'Picked up','Picked up':'In transit','In transit':'Delivered','Delivered':undefined};if(next[current.status]!==status){notify('Shipment milestones must be completed in order.');return}setShipments(p=>p.map(s=>s.id===id?{...s,status}:s));setSelected(p=>p?.id===id?{...p,status}:p);notify('Shipment milestone recorded in demo data.')}
  if(!authReady)return <AuthLoadingScreen/>
- if(!accountActive)return <AuthScreen mode={authMode} setMode={next=>{setAuthMode(next);setAuthError('');setAuthMessage('');setAccountForm(current=>({...current,password:''}))}} form={accountForm} setForm={setAccountForm} showPassword={showPassword} setShowPassword={setShowPassword} busy={authBusy} error={authError} message={authMessage} onSubmit={authMode==='signup'?register:signIn}/>
+ if(!accountActive)return entryPage==='auth'?<AuthScreen mode={authMode} setMode={next=>{setAuthMode(next);setAuthError('');setAuthMessage('');setAccountForm(current=>({...current,password:''}))}} form={accountForm} setForm={setAccountForm} showPassword={showPassword} setShowPassword={setShowPassword} busy={authBusy} error={authError} message={authMessage} onSubmit={authMode==='signup'?register:signIn} onBack={()=>navigateEntry('home')}/>:<TwaleLanding onCreateAccount={()=>navigateEntry('auth','signup')} onSignIn={()=>navigateEntry('auth','signin')}/>
  return <div className="app-shell">
  <aside className={'sidebar '+(mobileNav?'sidebar-open':'')}>
   <div className="brand-row"><a className="brand" href="#" onClick={e=>{e.preventDefault();go('Overview')}}><span className="wordmark">twale</span><span className="wordmark-dot">.</span></a><button className="icon-btn close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
@@ -330,7 +333,41 @@ function App(){
  </div>
 }
 function AuthLoadingScreen(){return <div className="auth-loading-screen"><span className="auth-spinner"/><strong>Preparing your Twale workspace</strong><small>Securely checking your account…</small></div>}
-function AuthScreen({mode,setMode,form,setForm,showPassword,setShowPassword,busy,error,message,onSubmit}:{mode:'signup'|'signin';setMode:(mode:'signup'|'signin')=>void;form:AuthAccountForm;setForm:React.Dispatch<React.SetStateAction<AuthAccountForm>>;showPassword:boolean;setShowPassword:(show:boolean)=>void;busy:boolean;error:string;message:string;onSubmit:(e:React.FormEvent<HTMLFormElement>)=>void}){
+function TwaleLanding({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSignIn:()=>void}){
+ return <main className="twale-landing">
+  <div className="landing-glow landing-glow-one"/><div className="landing-glow landing-glow-two"/>
+  <header className="landing-header">
+   <a className="landing-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
+   <span className="landing-header-note"><span/> DELIVERY, MADE CLEARER</span>
+  </header>
+  <section className="landing-hero">
+   <div className="landing-copy">
+    <span className="landing-eyebrow"><Sparkles size={13}/> A CLEARER WAY TO MOVE GOODS</span>
+    <h1>Move what matters.<br/><em>We'll help it get there.</em></h1>
+    <p>Bring your deliveries, drivers and day-to-day logistics into one calmer place. Simple to start. Clear at every step.</p>
+    <div className="landing-actions">
+     <button type="button" className="landing-primary" onClick={onCreateAccount}>Create account <ArrowRight size={17}/></button>
+     <button type="button" className="landing-secondary" onClick={onSignIn}>Sign in <ArrowRight size={16}/></button>
+    </div>
+    <div className="landing-trust"><ShieldCheck size={15}/><span>Built for businesses and delivery partners</span></div>
+   </div>
+   <div className="landing-art" aria-label="Abstract parcel delivery illustration">
+    <div className="landing-art-orbit orbit-a"/><div className="landing-art-orbit orbit-b"/>
+    <div className="landing-route route-back"><span/><i/><span/></div>
+    <div className="landing-route route-front"><span/><i/><span/></div>
+    <div className="landing-glass-card">
+     <div className="landing-card-top"><span><i/> TWALE DELIVERY FLOW</span><span className="landing-card-spark"><Sparkles size={13}/></span></div>
+     <div className="landing-parcel-wrap"><div className="landing-parcel"><div className="parcel-top"/><div className="parcel-front"/><div className="parcel-side"/><div className="parcel-tape"/></div></div>
+     <div className="landing-card-bottom"><span><MapPin size={14}/> PICKUP</span><span className="landing-route-dots">······</span><span><PackageCheck size={14}/> ARRIVAL</span></div>
+    </div>
+    <div className="landing-float-chip"><span><Check size={14}/></span><div><strong>Every step, in view</strong><small>From pickup to handover</small></div></div>
+    <div className="landing-float-label"><Route size={14}/> MOVE WITH CONFIDENCE</div>
+   </div>
+  </section>
+  <footer className="landing-footer"><span>© 2026 TWALE</span><span>BUILT FOR THE WAY NIGERIA MOVES</span></footer>
+ </main>
+}
+function AuthScreen({mode,setMode,form,setForm,showPassword,setShowPassword,busy,error,message,onSubmit,onBack}:{mode:'signup'|'signin';setMode:(mode:'signup'|'signin')=>void;form:AuthAccountForm;setForm:React.Dispatch<React.SetStateAction<AuthAccountForm>>;showPassword:boolean;setShowPassword:(show:boolean)=>void;busy:boolean;error:string;message:string;onSubmit:(e:React.FormEvent<HTMLFormElement>)=>void;onBack:()=>void}){
  return <main className="auth-experience">
   <section className="auth-story">
    <div className="auth-brand"><span className="auth-brand-word">twale</span><span className="auth-brand-mark">.</span><span className="auth-brand-divider"/><span className="auth-brand-caption">MOVE WITH CONFIDENCE</span></div>
@@ -353,6 +390,7 @@ function AuthScreen({mode,setMode,form,setForm,showPassword,setShowPassword,busy
    <div className="auth-orbit auth-orbit-one"/><div className="auth-orbit auth-orbit-two"/>
   </section>
   <section className="auth-panel">
+   <button type="button" className="auth-back-home" onClick={onBack}><span aria-hidden="true">←</span> Back to home</button>
    <div className="auth-panel-top"><span>YOUR LOGISTICS WORKSPACE</span><span><ShieldCheck size={13}/> SECURE ACCESS</span></div>
    <div className="auth-card">
     <div className="auth-card-heading"><span className="auth-card-eyebrow">{mode==='signup'?'START WITH TWALE':'GOOD TO HAVE YOU BACK'}</span><h2>{mode==='signup'?'Create your account':'Welcome back.'}</h2><p>{mode==='signup'?'Set up your account and bring your delivery operations into one place.':'Sign in to pick up right where your deliveries left off.'}</p></div>
