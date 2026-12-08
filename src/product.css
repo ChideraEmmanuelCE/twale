@@ -691,7 +691,7 @@ button:disabled{cursor:not-allowed}
 .story-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .story-step-image{height:245px;background-size:cover;background-position:center;overflow:hidden;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .story-step:hover .story-step-image{transform:scale(1.025)}
-.story-step-one{background-image:url('https://blueticks.co/img/blog/whatsapp-ecommerce-at-scale-shopify-case-study/hero-packing-station-founder.jpeg')}
+.story-step-one{background-image:url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1400&q=85')}
 .story-step-two{background-image:url('https://img.caixin.com/2025-03-12/174178051381396.jpg')}
 .story-step-three{background-image:url('https://images.prismic.io/forwardme-blog/aIvDIaTt2nPbZn6c_street-delivery-via-ddp.png?auto=format%2Ccompress')}
 .story-step-meta{display:flex;align-items:center;gap:12px;margin:21px 0 13px;color:#a2844e;font-size:8px;font-weight:850;letter-spacing:1.3px}
