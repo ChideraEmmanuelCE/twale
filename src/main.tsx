@@ -367,7 +367,7 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
  return <main className="twale-marketing twale-story-site" id="top">
   <header className="marketing-nav story-nav">
    <a className="marketing-brand" href="/" aria-label="Twale home">twale<span>.</span></a>
-   <nav className="story-nav-links" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#services">What we do</a><a href="#track-shipment">Track a parcel</a><a href="#twale-assist">Twale Assist</a><a href="#about">About us</a></nav>
+   <nav className="story-nav-links" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#services">Services</a><a href="#track-shipment">Track</a><a href="#about">About</a></nav>
    <button className="marketing-nav-cta" onClick={onGetStarted}>Get started <ArrowRight size={15}/></button>
   </header>
 
@@ -377,7 +377,7 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
    <div className="story-hero-content">
     <span className="story-eyebrow"><i/> LOGISTICS THAT KEEP YOU MOVING</span>
     <h1>Good things<br/>are <em>going places.</em></h1>
-    <p>From the first pickup to the final handover, Twale brings your delivery journey into one clearer place. Less chasing. More moving forward.</p>
+    <p>One simple place to book deliveries, follow progress and keep things moving.</p>
     <div className="story-hero-actions"><button className="marketing-primary" onClick={onGetStarted}>Get started <ArrowRight size={17}/></button><a href="#how-it-works" className="story-text-link">See how it works <ArrowRight size={15}/></a></div>
     <div className="story-hero-caption">A better way to keep every delivery in motion.</div>
    </div>
@@ -386,7 +386,7 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
 
   <section className="story-intro" id="about">
    <div className="story-section-tag">01 / A LITTLE ABOUT US</div>
-   <div className="story-intro-copy"><h2>Moving things is easy.<br/><em>Keeping it all together</em><br/>should be, too.</h2><div><p>Twale is a logistics platform built to make the everyday work of sending and managing deliveries feel more organised. It gives businesses and delivery partners a shared place to manage shipment details, follow progress and keep the work moving.</p><p>We believe good logistics should feel clear, dependable and human — not like another thing to figure out.</p><button className="story-inline-link" onClick={onGetStarted}>Discover Twale <ArrowRight size={15}/></button></div></div>
+   <div className="story-intro-copy"><h2>Moving things is easy.<br/><em>Keeping it all together</em><br/>should be, too.</h2><div><p>Twale brings shipment details, delivery updates and everyday logistics into one organised workspace for businesses and delivery partners.</p><p>We believe good logistics should feel clear, dependable and human — not like another thing to figure out.</p><button className="story-inline-link" onClick={onGetStarted}>Discover Twale <ArrowRight size={15}/></button></div></div>
   </section>
 
   <section className="story-photo-band">
