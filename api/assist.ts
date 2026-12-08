@@ -4,8 +4,10 @@ function sendJson(res: any, status: number, body: Record<string, unknown>) {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body))
 }
-import { extendedKnowledge } from '../server/assist-knowledge'
-import { getQuestionVariants, generatedQuestionCount } from '../server/assist-question-bank'
+// Keep this endpoint self-contained: it must not depend on other server modules at startup.
+const extendedKnowledge: { keys: string[]; answer: string }[] = []
+const generatedQuestionCount = 0
+function getQuestionVariants(_anchor: string): string[] { return [] }
 
 type AssistMessage = { role: 'user' | 'assistant'; content: string }
 const windows = new Map<string, { start: number; count: number }>()
