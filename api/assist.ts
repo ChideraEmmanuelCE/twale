@@ -5,6 +5,7 @@ function sendJson(res: any, status: number, body: Record<string, unknown>) {
   res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body))
 }
 // Knowledge is embedded here so the serverless function starts without cross-module imports.
+type QuestionTopic = { anchor: string; topic: string }
 const topics: QuestionTopic[] = [
   { anchor: "create shipment", topic: "creating and booking a shipment" },
   { anchor: "quote", topic: "delivery quotes and pricing" },
