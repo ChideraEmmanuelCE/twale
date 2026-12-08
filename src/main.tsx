@@ -369,22 +369,45 @@ function TwaleLanding({onGetStarted}:{onGetStarted:()=>void}){
  </main>
 }
 function TwaleWelcome({onCreateAccount,onSignIn}:{onCreateAccount:()=>void;onSignIn:()=>void}){
- return <main className="twale-landing">
-  <header className="landing-header">
+ return <main className="twale-landing twale-welcome-v2">
+  <header className="welcome-v2-header">
    <a className="landing-brand" href="/" aria-label="Twale home"><span>twale</span><i>.</i></a>
+   <div className="welcome-v2-header-note"><span className="welcome-live-dot"/> YOUR LOGISTICS WORKSPACE STARTS HERE</div>
+   <button className="welcome-v2-signin" onClick={onSignIn}>Already have an account? <strong>Sign in <ArrowRight size={14}/></strong></button>
   </header>
-  <section className="landing-content">
-   <div className="landing-art" aria-hidden="true">
-    <div className="landing-art-box"><Package size={62} strokeWidth={1.35}/></div>
-    <div className="landing-art-truck"><Truck size={54} strokeWidth={1.4}/></div>
+  <section className="welcome-v2-hero">
+   <div className="welcome-v2-copy">
+    <span className="landing-eyebrow"><span className="welcome-eyebrow-line"/> LOGISTICS, MADE SIMPLE</span>
+    <h1>Good things<br/>are <em>going places.</em></h1>
+    <p>Welcome to Twale — your clearer way to organise deliveries, follow each journey and keep your logistics moving.</p>
+    <div className="landing-actions welcome-v2-actions">
+     <button className="landing-primary" onClick={onCreateAccount}>Create your account <ArrowRight size={16}/></button>
+     <button className="landing-secondary" onClick={onSignIn}>Sign in</button>
+    </div>
+    <div className="welcome-v2-assurance"><ShieldCheck size={17}/><span>A simpler, more organised way to move deliveries.</span></div>
    </div>
-   <span className="landing-eyebrow">LOGISTICS, MADE SIMPLE</span>
-   <h1>Welcome to Twale.</h1>
-   <p>Move your deliveries forward with a clearer, simpler way to manage logistics.</p>
-   <div className="landing-actions">
-    <button className="landing-primary" onClick={onCreateAccount}>Create account <ArrowRight size={16}/></button>
-    <button className="landing-secondary" onClick={onSignIn}>Sign in</button>
+   <div className="welcome-v2-showcase" aria-label="Illustration of a delivery journey">
+    <div className="welcome-v2-halo welcome-v2-halo-one"/><div className="welcome-v2-halo welcome-v2-halo-two"/>
+    <div className="welcome-v2-route-label"><span><MapPin size={13}/> DELIVERY JOURNEY</span><span className="welcome-route-status"><i/> IN PROGRESS</span></div>
+    <div className="welcome-v2-route-card">
+     <div className="welcome-route-card-head"><div className="welcome-route-icon"><Package size={25}/></div><div><small>YOUR SHIPMENT</small><strong>Every parcel has a path.</strong></div><span className="welcome-route-check"><CheckCircle2 size={19}/></span></div>
+     <div className="welcome-route-path">
+      <div className="welcome-route-stop"><span className="welcome-stop-icon"><Package size={16}/></span><div><small>FROM</small><strong>Pickup point</strong><p>Ready for its journey</p></div><b>01</b></div>
+      <div className="welcome-route-connector"><span/></div>
+      <div className="welcome-route-stop"><span className="welcome-stop-icon welcome-stop-icon-gold"><Truck size={17}/></span><div><small>ON THE WAY</small><strong>Delivery in motion</strong><p>Follow each milestone</p></div><b>02</b></div>
+      <div className="welcome-route-connector welcome-route-connector-last"><span/></div>
+      <div className="welcome-route-stop"><span className="welcome-stop-icon welcome-stop-icon-muted"><MapPin size={16}/></span><div><small>TO</small><strong>Destination</strong><p>One step at a time</p></div><b>03</b></div>
+     </div>
+     <div className="welcome-route-card-foot"><span><ShieldCheck size={14}/> Clear updates. Better coordination.</span><span>twale.</span></div>
+    </div>
+    <div className="welcome-v2-floating-note"><span><Clock3 size={16}/></span><div><strong>Stay in the loop</strong><small>Keep the journey organised</small></div></div>
+    <div className="welcome-v2-decoration welcome-v2-decoration-a">✳</div><div className="welcome-v2-decoration welcome-v2-decoration-b">✦</div>
    </div>
+  </section>
+  <section className="welcome-v2-benefits">
+   <div><span className="welcome-benefit-icon"><Package size={18}/></span><div><strong>Organise deliveries</strong><small>Keep shipment details together</small></div></div>
+   <div><span className="welcome-benefit-icon welcome-benefit-gold"><MapPin size={18}/></span><div><strong>Follow the journey</strong><small>See progress at each milestone</small></div></div>
+   <div><span className="welcome-benefit-icon welcome-benefit-dark"><Truck size={18}/></span><div><strong>Move with clarity</strong><small>Bring delivery workflows together</small></div></div>
   </section>
   <footer className="landing-footer"><span>© 2026 Twale</span><span>Delivery operations, made clearer.</span></footer>
  </main>
